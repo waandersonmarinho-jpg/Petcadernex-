@@ -4,7 +4,7 @@ Plataforma PWA que conecta **tutores de cães** a profissionais: **pet sitters**
 
 | App | Endereço | Pasta |
 |---|---|---|
-| Área do Cliente (tutor) | `app.petcadernex.com.br` | `apps/tutor` |
+| Área do Cliente (tutor) | `petcadernex.com.br` (e `www`) | `apps/tutor` |
 | Área Profissional (cuidadora) | `pro.petcadernex.com.br` | `apps/pro` |
 | Código compartilhado | — | `packages/shared` |
 | Banco, segurança e Pix | Supabase | `supabase/` |
@@ -67,7 +67,8 @@ Para mudar, no SQL Editor: `update taxas set taxa_cliente_percent = 10, taxa_app
 1. Crie um projeto em <https://supabase.com> (região São Paulo).
 2. Abra **SQL Editor**, cole o conteúdo de `supabase/migrations/20261207000000_petcadernex.sql` e clique em **Run**.
 3. Em **Authentication → URL Configuration**, adicione em *Redirect URLs*:
-   `https://app.petcadernex.com.br`, `https://pro.petcadernex.com.br`, `http://localhost:5173`, `http://localhost:5174`.
+   `https://www.petcadernex.com.br`, `https://pro.petcadernex.com.br`, `http://localhost:5173`, `http://localhost:5174`.
+   Em **Site URL**, coloque `https://petcadernex.com.br`.
 4. (Opcional) Ative o login com Google em **Authentication → Providers**.
 
 ### 2. Woovi (Pix)
@@ -110,22 +111,22 @@ Crie **dois projetos** na Vercel apontando para o mesmo repositório:
 
 | Projeto | Root Directory | Domínio |
 |---|---|---|
-| petcadernex-tutor | `apps/tutor` | `app.petcadernex.com.br` |
+| petcadernex-tutor | `apps/tutor` | `petcadernex.com.br` e `www.petcadernex.com.br` |
 | petcadernex-pro | `apps/pro` | `pro.petcadernex.com.br` |
 
 Framework: **Vite**. Em *Environment Variables*, adicione `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` nos dois.
 (Também funciona na Netlify: os arquivos `_redirects` já estão em `public/`.)
 
 ### 6. Domínio no Registro.br
-Depois de registrar `petcadernex.com.br`, em **DNS** crie:
+Depois de registrar `petcadernex.com.br`, adicione os domínios nos projetos da Vercel (Settings → Domains) e, em **DNS** no Registro.br, crie os registros que a Vercel mostrar. Normalmente:
 
 | Tipo | Nome | Valor |
 |---|---|---|
-| CNAME | `app` | `cname.vercel-dns.com` |
+| A | *(vazio, o domínio principal)* | o IP que a Vercel indicar |
+| CNAME | `www` | `cname.vercel-dns.com` |
 | CNAME | `pro` | `cname.vercel-dns.com` |
-| CNAME | `www` | o endereço do site institucional |
 
-Confira os valores exatos que a Vercel mostrar ao adicionar cada domínio.
+O domínio principal e o `www` vão para o projeto **petcadernex-tutor**; o `pro` vai para o **petcadernex-pro**. Confira os valores exatos na Vercel.
 
 ### 7. Aprovar cuidadoras
 A cuidadora só aparece nas buscas depois de aprovada. Por enquanto, no SQL Editor:

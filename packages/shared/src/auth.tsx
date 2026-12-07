@@ -134,7 +134,7 @@ export function Protegido({ tipo, login, children }: { tipo: "tutor" | "cuidador
   if (carregando || (session && !perfil)) return <div className="centro"><div className="spinner" /></div>;
   if (!session) return <>{login}</>;
   if (perfil && perfil.tipo !== tipo && perfil.tipo !== "admin") {
-    const outro = tipo === "tutor" ? "pro.petcadernex.com.br" : "app.petcadernex.com.br";
+    const outro = tipo === "tutor" ? "pro.petcadernex.com.br" : "petcadernex.com.br";
     return (
       <div className="centro pad">
         <div className="card">
