@@ -1,0 +1,10 @@
+node_modules
+dist
+dev-dist
+.env
+.env.local
+.DS_Store
+.vercel
+.netlify
+supabase/.temp
+supabase/.branches

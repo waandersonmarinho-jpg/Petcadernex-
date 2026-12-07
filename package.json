@@ -1,0 +1,16 @@
+{
+  "name": "petcadernex",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:tutor": "npm run dev -w @petcadernex/tutor",
+    "dev:pro": "npm run dev -w @petcadernex/pro",
+    "build:tutor": "npm run build -w @petcadernex/tutor",
+    "build:pro": "npm run build -w @petcadernex/pro",
+    "build": "npm run build:tutor && npm run build:pro"
+  }
+}
