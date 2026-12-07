@@ -767,6 +767,13 @@ alter publication supabase_realtime add table
   public.mensagens, public.rastreio, public.midias, public.visitas,
   public.agendamentos, public.pagamentos;
 
+-- Acesso das tabelas pela API do Supabase (a segurança real fica nas regras RLS acima).
+-- Necessário quando o projeto é criado sem "Grant API access to new tables automatically".
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+
 -- Permissões de execução das funções
 grant execute on function public.buscar_cuidadoras, public.cuidadoras_online_proximas,
   public.perfil_cuidadora, public.criar_agendamento, public.responder_agendamento,
