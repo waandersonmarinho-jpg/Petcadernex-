@@ -293,7 +293,6 @@ textarea.input { min-height: 80px; resize: vertical; }
 :root[data-tema="escuro"] .mapa-camadas, :root[data-tema="escuro"] .mapa-camadas button { background: var(--card); color: var(--muted); }
 :root[data-tema="escuro"] .mapa-camadas button.ativa { background: var(--azul); color: #fff; }
 :root[data-tema="escuro"] .leaflet-popup-content-wrapper, :root[data-tema="escuro"] .leaflet-popup-tip { background: var(--card); color: var(--texto); }
-:root[data-tema="escuro"] .leaflet-tile-pane { filter: brightness(.82) contrast(1.05); }
 :root[data-tema="escuro"] .relato, :root[data-tema="escuro"] .copia { background: #0F1B2C; }
 :root[data-tema="escuro"] .grafico-svg .tip { fill: #0A1424; }
 
@@ -343,11 +342,11 @@ textarea.input { min-height: 80px; resize: vertical; }
 /* Seta de navegação */
 .mk-nav { position: relative; width: 48px; height: 48px; }
 .mk-nav-pulso { position: absolute; inset: 4px; border-radius: 50%; background: rgba(30,111,232,.25); animation: pulso-nav 2s infinite; }
-.mk-nav-seta { position: absolute; inset: 0; transition: transform .35s linear; opacity: .9; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); will-change: transform; }
+.mk-nav-seta { position: absolute; inset: 0; transition: transform .2s linear; opacity: .9; will-change: transform; }
 @keyframes pulso-nav { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
 /* Bússola leve */
 .bussola { position: absolute; z-index: 800; left: 10px; top: 88px; border: 0; padding: 4px 4px 3px; border-radius: 16px; background: var(--card); box-shadow: var(--sombra); display: flex; flex-direction: column; align-items: center; cursor: pointer; }
-.bussola-disco { transform-origin: 32px 32px; transition: transform .12s linear; will-change: transform; }
+.bussola-disco { transform-origin: 32px 32px; will-change: transform; }
 .bussola-aro { fill: var(--card); stroke: var(--azul-borda); stroke-width: 2; }
 .bussola-traco { stroke: var(--muted); stroke-width: 1.4; }
 .bussola-n { font: 700 10px system-ui, sans-serif; fill: #E53935; text-anchor: middle; }

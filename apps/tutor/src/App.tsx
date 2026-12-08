@@ -1,15 +1,16 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { Layout, Protegido } from "@petcadernex/shared";
 import Entrada from "./Entrada";
 import { Moderacao } from "@petcadernex/shared";
 import Inicio from "./pages/Inicio";
-import PetForm from "./pages/PetForm";
-import Buscar from "./pages/Buscar";
-import Online from "./pages/Online";
-import Cuidadora from "./pages/Cuidadora";
-import Agendamentos from "./pages/Agendamentos";
-import Agendamento from "./pages/Agendamento";
-import Perfil from "./pages/Perfil";
+const PetForm = lazy(() => import("./pages/PetForm"));
+const Buscar = lazy(() => import("./pages/Buscar"));
+const Online = lazy(() => import("./pages/Online"));
+const Cuidadora = lazy(() => import("./pages/Cuidadora"));
+const Agendamentos = lazy(() => import("./pages/Agendamentos"));
+const Agendamento = lazy(() => import("./pages/Agendamento"));
+const Perfil = lazy(() => import("./pages/Perfil"));
 
 const menu = [
   { para: "/", icone: "🏠", texto: "Início" },
@@ -23,6 +24,7 @@ export default function App() {
   return (
     <Protegido tipo="tutor" login={<Entrada />}>
       <Layout marca="PetCadernex" menu={menu}>
+        <Suspense fallback={<div className="spinner" />}>
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/pets/:id" element={<PetForm />} />
@@ -35,6 +37,7 @@ export default function App() {
           <Route path="/moderacao" element={<Moderacao />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
+        </Suspense>
       </Layout>
     </Protegido>
   );

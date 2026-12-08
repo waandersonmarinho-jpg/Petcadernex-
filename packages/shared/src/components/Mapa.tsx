@@ -1,6 +1,6 @@
 // Mapa base: Satélite com nomes de ruas por cima,
 // GPS ao vivo (ponto azul + precisão + direção) e nome da rua atual. Sem chave de API.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { metros } from "../gps";
@@ -74,14 +74,17 @@ export const pontoCardeal = (g: number) => PONTOS[Math.round((((g % 360) + 360) 
 /** diferença angular pelo caminho mais curto (-180..180) */
 const difAng = (a: number, b: number) => ((b - a + 540) % 360) - 180;
 
-export function useBussola(ativa: boolean) {
-  const [rumo, setRumo] = useState<number | null>(null);
+/** Lê a bússola do celular sem re-renderizar a tela: entrega o rumo por callback (no máx. 1x por quadro) */
+export function useBussola(ativa: boolean, aoRumo: (graus: number) => void) {
+  const [ativo, setAtivo] = useState(false);
   const [precisaPermissao, setPrecisaPermissao] = useState(false);
   const liga = useRef<() => void>(() => {});
+  const cb = useRef(aoRumo);
+  cb.current = aoRumo;
 
   useEffect(() => {
     if (!ativa || typeof window === "undefined" || !("DeviceOrientationEvent" in window)) return;
-    let suave: number | null = null, ultimoSet = 0, raf = 0;
+    let suave: number | null = null, raf = 0;
     const tela = () => (screen.orientation?.angle ?? (window as any).orientation ?? 0) as number;
     function leitura(e: DeviceOrientationEvent & { webkitCompassHeading?: number }) {
       let g: number | null = null;
@@ -89,14 +92,11 @@ export function useBussola(ativa: boolean) {
       else if (e.absolute && e.alpha != null) g = 360 - e.alpha;                            // Android
       if (g == null) return;
       g = (g + tela() + 360) % 360;
-      suave = suave == null ? g : (suave + difAng(suave, g) * 0.18 + 360) % 360;           // filtro passa-baixa
-      const agora = performance.now();
-      if (agora - ultimoSet > 50 && !raf) {
-        raf = requestAnimationFrame(() => { raf = 0; ultimoSet = performance.now(); setRumo(suave); });
-      }
+      suave = suave == null ? g : (suave + difAng(suave, g) * 0.15 + 360) % 360;           // filtro passa-baixa
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (suave != null) cb.current(suave); });
     }
     const absEvt = "ondeviceorientationabsolute" in window;
-    const ouvir = () => window.addEventListener(absEvt ? "deviceorientationabsolute" : "deviceorientation", leitura as any, true);
+    const ouvir = () => { setAtivo(true); window.addEventListener(absEvt ? "deviceorientationabsolute" : "deviceorientation", leitura as any, { passive: true }); };
     const DOE = DeviceOrientationEvent as any;
     if (typeof DOE.requestPermission === "function") {
       // iPhone: precisa de um toque do usuário para liberar o sensor
@@ -104,21 +104,23 @@ export function useBussola(ativa: boolean) {
       liga.current = () => DOE.requestPermission().then((r: string) => { if (r === "granted") { setPrecisaPermissao(false); ouvir(); } }).catch(() => {});
     } else ouvir();
     return () => {
-      window.removeEventListener("deviceorientationabsolute", leitura as any, true);
-      window.removeEventListener("deviceorientation", leitura as any, true);
+      window.removeEventListener("deviceorientationabsolute", leitura as any);
+      window.removeEventListener("deviceorientation", leitura as any);
       if (raf) cancelAnimationFrame(raf);
     };
   }, [ativa]);
 
-  return { rumo, precisaPermissao, pedirPermissao: () => liga.current() };
+  return { ativo, precisaPermissao, pedirPermissao: () => liga.current() };
 }
 
-function Bussola({ rumo, aoTocar, alerta }: { rumo: number | null; aoTocar: () => void; alerta?: boolean }) {
-  const r = rumo ?? 0;
+function Bussola({ discoRef, textoRef, aoTocar, alerta, ligada }: {
+  discoRef: RefObject<SVGGElement>; textoRef: RefObject<HTMLSpanElement>;
+  aoTocar: () => void; alerta?: boolean; ligada: boolean;
+}) {
   return (
-    <button className={`bussola ${rumo == null ? "off" : ""}`} onClick={aoTocar} aria-label="Bússola">
+    <button className={`bussola ${ligada ? "" : "off"}`} onClick={aoTocar} aria-label="Bússola">
       <svg viewBox="0 0 64 64" width="58" height="58">
-        <g className="bussola-disco" style={{ transform: `rotate(${-r}deg)` }}>
+        <g ref={discoRef} className="bussola-disco">
           <circle cx="32" cy="32" r="29" className="bussola-aro" />
           {Array.from({ length: 24 }, (_, i) => (
             <line key={i} x1="32" y1="5" x2="32" y2={i % 6 === 0 ? 11 : 8} className="bussola-traco" transform={`rotate(${i * 15} 32 32)`} />
@@ -132,7 +134,7 @@ function Bussola({ rumo, aoTocar, alerta }: { rumo: number | null; aoTocar: () =
         </g>
         <path d="M32 1 L35 6 L29 6 Z" className="bussola-indice" />
       </svg>
-      <span className="bussola-graus">{alerta ? "Tocar" : rumo == null ? "—" : `${pontoCardeal(r)} ${Math.round(r)}°`}</span>
+      <span ref={textoRef} className="bussola-graus">{alerta ? "Tocar" : "—"}</span>
     </button>
   );
 }
@@ -198,7 +200,30 @@ export function MapaBase({ centro, zoom = 14, altura = 320, aoCriar, meuGps = fa
   const [seguir, setSeguir] = useState(true);
   const seguirRef = useRef(true);
   seguirRef.current = seguir;
-  const bussola = useBussola(meuGps);
+  const discoRef = useRef<SVGGElement>(null);
+  const textoRef = useRef<HTMLSpanElement>(null);
+  const angDisco = useRef(0);
+  const rumoGps = useRef<number | null>(null);
+  const ultimoTexto = useRef(0);
+
+  // gira a seta (e a bússola) direto no elemento, sem re-renderizar a tela
+  function girarSeta(rumo: number) {
+    const el = eu.current?.mk.getElement()?.querySelector(".mk-nav-seta") as SVGElement | null;
+    if (!el) return;
+    angSeta.current += difAng(angSeta.current % 360, rumo);
+    el.style.transform = `rotate(${angSeta.current}deg)`;
+    el.style.opacity = "1";
+  }
+  const bussola = useBussola(meuGps, (g) => {
+    angDisco.current += difAng(angDisco.current % 360, g);
+    if (discoRef.current) discoRef.current.style.transform = `rotate(${-angDisco.current}deg)`;
+    const agora = performance.now();
+    if (textoRef.current && agora - ultimoTexto.current > 250) {
+      ultimoTexto.current = agora;
+      textoRef.current.textContent = `${pontoCardeal(g)} ${Math.round(g)}°`;
+    }
+    if (rumoGps.current == null) girarSeta(g);     // parado: a seta segue a bússola
+  });
   const camada: Camada = "satelite";
   const [pos, setPos] = useState<{ lat: number; lng: number; precisao: number; direcao: number | null } | null>(null);
   const [gpsErro, setGpsErro] = useState<string | null>(null);
@@ -220,7 +245,7 @@ export function MapaBase({ centro, zoom = 14, altura = 320, aoCriar, meuGps = fa
     if (!m) return;
     tiles.current.forEach((t) => t.remove());
     const c = CAMADAS[camada];
-    const opc = { maxZoom: ZOOM_MAX, maxNativeZoom: c.maxNativeZoom, detectRetina: false, crossOrigin: true, updateWhenIdle: false, keepBuffer: 4 } as L.TileLayerOptions;
+    const opc = { maxZoom: ZOOM_MAX, maxNativeZoom: c.maxNativeZoom, detectRetina: false, crossOrigin: true, keepBuffer: 2 } as L.TileLayerOptions;
     const base = L.tileLayer(c.url, { ...opc, attribution: c.attr, ...(c.subdomains ? { subdomains: c.subdomains } : {}) }).addTo(m);
     tiles.current = [base, ...(c.rotulos ?? []).map((u) => L.tileLayer(u, { ...opc, pane: "overlayPane" }).addTo(m))];
   }, [camada]);
@@ -259,26 +284,21 @@ export function MapaBase({ centro, zoom = 14, altura = 320, aoCriar, meuGps = fa
       const de = e.mk.getLatLng(), para = L.latLng(ll), t0 = performance.now(), dur = 900;
       const passo = (t: number) => {
         const k = Math.min(1, (t - t0) / dur), f = 1 - Math.pow(1 - k, 3);
-        const atual = L.latLng(de.lat + (para.lat - de.lat) * f, de.lng + (para.lng - de.lng) * f);
-        e.mk.setLatLng(atual); e.circ.setLatLng(atual);
-        if (seguirRef.current) m.panTo(atual, { animate: false });
+        e.mk.setLatLng([de.lat + (para.lat - de.lat) * f, de.lng + (para.lng - de.lng) * f]);
         if (k < 1) e.anim = requestAnimationFrame(passo);
+        else e.circ.setLatLng(para).setRadius(pos.precisao);   // círculo só no fim (mais leve)
       };
       e.anim = requestAnimationFrame(passo);
-      e.circ.setRadius(pos.precisao);
+      if (seguirRef.current) m.panTo(para, { animate: true, duration: 0.8, easeLinearity: 0.5 });
     }
     if (!centrou.current) { centrou.current = true; m.setView(ll, Math.max(m.getZoom(), 16)); }
   }, [pos]);
 
-  // gira a seta: rumo do GPS quando anda, bússola quando parado (caminho mais curto, sem "pulo" no 0°/360°)
-  const rumoAtual = pos?.direcao ?? bussola.rumo;
+  // andando: a seta segue o rumo do GPS
   useEffect(() => {
-    const el = eu.current?.mk.getElement()?.querySelector(".mk-nav-seta") as SVGElement | null;
-    if (!el || rumoAtual == null) return;
-    angSeta.current += difAng(angSeta.current % 360, rumoAtual);
-    el.style.transform = `rotate(${angSeta.current}deg)`;
-    el.style.opacity = "1";
-  }, [rumoAtual, pos]);
+    rumoGps.current = pos?.direcao ?? null;
+    if (rumoGps.current != null) girarSeta(rumoGps.current);
+  }, [pos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pontoRua = endereco ? { lat: endereco[0], lng: endereco[1] } : pos;
   const rua = useNomeRua(pontoRua);
@@ -293,7 +313,7 @@ export function MapaBase({ centro, zoom = 14, altura = 320, aoCriar, meuGps = fa
     <div className="mapa-wrap" style={{ height: altura }}>
       <div ref={div} className="mapa" />
       {meuGps && (
-        <Bussola rumo={rumoAtual} alerta={bussola.precisaPermissao} aoTocar={() => { if (bussola.precisaPermissao) bussola.pedirPermissao(); else centralizar(); }} />
+        <Bussola discoRef={discoRef} textoRef={textoRef} ligada={bussola.ativo} alerta={bussola.precisaPermissao} aoTocar={() => { if (bussola.precisaPermissao) bussola.pedirPermissao(); else centralizar(); }} />
       )}
       {meuGps && (
         <button className={`mapa-eu ${seguir ? "seguindo" : ""}`} aria-label="Seguir minha posição" onClick={centralizar} disabled={!pos}>

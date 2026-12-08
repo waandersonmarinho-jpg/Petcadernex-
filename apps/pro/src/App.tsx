@@ -1,12 +1,13 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { Layout, Protegido, AceiteRegrasPro } from "@petcadernex/shared";
 import Entrada from "./Entrada";
 import { Moderacao } from "@petcadernex/shared";
 import Inicio from "./pages/Inicio";
-import Agenda from "./pages/Agenda";
-import Atendimento from "./pages/Atendimento";
-import Financeiro from "./pages/Financeiro";
-import Perfil from "./pages/Perfil";
+const Agenda = lazy(() => import("./pages/Agenda"));
+const Atendimento = lazy(() => import("./pages/Atendimento"));
+const Financeiro = lazy(() => import("./pages/Financeiro"));
+const Perfil = lazy(() => import("./pages/Perfil"));
 import { AlertaPedidos } from "./alertaPedidos";
 
 const menu = [
@@ -22,6 +23,7 @@ export default function App() {
       <AceiteRegrasPro>
       <Layout marca="DogWalks" menu={menu}>
         <AlertaPedidos />
+        <Suspense fallback={<div className="spinner" />}>
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/agenda" element={<Agenda />} />
@@ -31,6 +33,7 @@ export default function App() {
           <Route path="/moderacao" element={<Moderacao />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
+        </Suspense>
       </Layout>
       </AceiteRegrasPro>
     </Protegido>
