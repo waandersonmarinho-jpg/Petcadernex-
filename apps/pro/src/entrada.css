@@ -63,16 +63,16 @@
 .entrada-final-texto h2 { color: #fff; font-size: 1.6rem; margin: 0 0 6px; }
 .entrada-final-texto .entrada-cta { margin-top: 14px; width: 100%; }
 
-.entrada-rodape { background: #10233F; color: #c9d6ea; text-align: center; font-size: .85rem;
-  padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+.entrada-rodape { background: #10233F; color: #c9d6ea; text-align: center; font-size: .72rem;
+  padding: 14px 16px calc(20px + env(safe-area-inset-bottom)); }
 .entrada-rodape a { color: #F5B700; }
-.rodape-dev { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-bottom: 14px; margin-bottom: 14px;
+.rodape-dev { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-bottom: 8px; margin-bottom: 8px;
   border-bottom: 1px solid rgba(255,255,255,.12); }
-.rodape-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
-.rodape-dev strong { color: #fff; font-size: 1.15rem; letter-spacing: .02em; }
-.rodape-dev span:last-child { font-size: .8rem; opacity: .8; }
-.rodape-info p { margin: 4px 0; }
-.rodape-copy { margin-top: 14px !important; font-size: .75rem; opacity: .65; }
+.rodape-label { font-size: .6rem; text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
+.rodape-dev strong { color: #fff; font-size: .85rem; letter-spacing: .02em; }
+.rodape-dev span:last-child { font-size: .65rem; opacity: .8; }
+.rodape-info p { margin: 2px 0; }
+.rodape-copy { margin-top: 8px !important; font-size: .62rem; opacity: .65; }
 
 
 /* Tela de login aberta a partir da entrada */
