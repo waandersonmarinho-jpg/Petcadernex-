@@ -1,30 +1,43 @@
-// Mapa base com 3 camadas: Ruas, Relevo e Satélite (sem chave de API).
+// Mapa base: Ruas (nítido em tela de celular), Relevo e Satélite com nomes de ruas,
+// GPS ao vivo (ponto azul + precisão + direção) e nome da rua atual. Sem chave de API.
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { metros } from "../gps";
 
 export type Camada = "ruas" | "relevo" | "satelite";
 
-const CAMADAS: Record<Camada, { nome: string; url: string; attr: string; maxZoom: number }> = {
+type Def = { nome: string; url: string; attr: string; maxNativeZoom: number; subdomains?: string; rotulos?: string[] };
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
+const CAMADAS: Record<Camada, Def> = {
   ruas: {
     nome: "Ruas",
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attr: "© OpenStreetMap",
-    maxZoom: 19,
+    // CARTO Voyager: versão @2x em telas de alta resolução, nomes de ruas legíveis
+    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+    attr: "© OpenStreetMap © CARTO",
+    maxNativeZoom: 20,
+    subdomains: "abcd",
   },
   relevo: {
     nome: "Relevo",
     url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
     attr: "© OpenStreetMap, SRTM | © OpenTopoMap (CC-BY-SA)",
-    maxZoom: 17,
+    maxNativeZoom: 17,
+    subdomains: "abc",
   },
   satelite: {
     nome: "Satélite",
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    url: `${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`,
     attr: "Imagens © Esri, Maxar, Earthstar Geographics",
-    maxZoom: 19,
+    maxNativeZoom: 19,
+    // camadas de nomes por cima da foto (modo híbrido)
+    rotulos: [
+      `${ESRI}/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}`,
+      `${ESRI}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`,
+    ],
   },
 };
+const ZOOM_MAX = 20;
 
 function camadaSalva(): Camada {
   try { return (localStorage.getItem("pc-camada") as Camada) || "ruas"; } catch { return "ruas"; }
@@ -50,36 +63,237 @@ export function iconeFoto(url: string | null, online: boolean) {
   });
 }
 
-export function MapaBase({ centro, zoom = 14, altura = 320, aoCriar }: {
+// Seta de navegação (gira com o rumo); a rotação é feita direto no elemento, sem recriar o ícone
+function iconeSeta() {
+  return L.divIcon({
+    className: "", iconSize: [40, 40], iconAnchor: [20, 20],
+    html: `<div class="mk-nav"><div class="mk-nav-pulso"></div><svg class="mk-nav-seta" viewBox="0 0 40 40" width="40" height="40">
+      <path d="M20 4 L32 34 L20 27 L8 34 Z" fill="#1E6FE8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div>`,
+  });
+}
+
+/* ---------- Bússola (sensor do celular), leve: filtro suave + no máx. ~20 atualizações/s ---------- */
+const PONTOS = ["N", "NE", "L", "SE", "S", "SO", "O", "NO"];
+export const pontoCardeal = (g: number) => PONTOS[Math.round((((g % 360) + 360) % 360) / 45) % 8];
+
+/** diferença angular pelo caminho mais curto (-180..180) */
+const difAng = (a: number, b: number) => ((b - a + 540) % 360) - 180;
+
+export function useBussola(ativa: boolean) {
+  const [rumo, setRumo] = useState<number | null>(null);
+  const [precisaPermissao, setPrecisaPermissao] = useState(false);
+  const liga = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    if (!ativa || typeof window === "undefined" || !("DeviceOrientationEvent" in window)) return;
+    let suave: number | null = null, ultimoSet = 0, raf = 0;
+    const tela = () => (screen.orientation?.angle ?? (window as any).orientation ?? 0) as number;
+    function leitura(e: DeviceOrientationEvent & { webkitCompassHeading?: number }) {
+      let g: number | null = null;
+      if (typeof e.webkitCompassHeading === "number") g = e.webkitCompassHeading;          // iPhone
+      else if (e.absolute && e.alpha != null) g = 360 - e.alpha;                            // Android
+      if (g == null) return;
+      g = (g + tela() + 360) % 360;
+      suave = suave == null ? g : (suave + difAng(suave, g) * 0.18 + 360) % 360;           // filtro passa-baixa
+      const agora = performance.now();
+      if (agora - ultimoSet > 50 && !raf) {
+        raf = requestAnimationFrame(() => { raf = 0; ultimoSet = performance.now(); setRumo(suave); });
+      }
+    }
+    const absEvt = "ondeviceorientationabsolute" in window;
+    const ouvir = () => window.addEventListener(absEvt ? "deviceorientationabsolute" : "deviceorientation", leitura as any, true);
+    const DOE = DeviceOrientationEvent as any;
+    if (typeof DOE.requestPermission === "function") {
+      // iPhone: precisa de um toque do usuário para liberar o sensor
+      setPrecisaPermissao(true);
+      liga.current = () => DOE.requestPermission().then((r: string) => { if (r === "granted") { setPrecisaPermissao(false); ouvir(); } }).catch(() => {});
+    } else ouvir();
+    return () => {
+      window.removeEventListener("deviceorientationabsolute", leitura as any, true);
+      window.removeEventListener("deviceorientation", leitura as any, true);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [ativa]);
+
+  return { rumo, precisaPermissao, pedirPermissao: () => liga.current() };
+}
+
+function Bussola({ rumo, aoTocar, alerta }: { rumo: number | null; aoTocar: () => void; alerta?: boolean }) {
+  const r = rumo ?? 0;
+  return (
+    <button className={`bussola ${rumo == null ? "off" : ""}`} onClick={aoTocar} aria-label="Bússola">
+      <svg viewBox="0 0 64 64" width="58" height="58">
+        <g className="bussola-disco" style={{ transform: `rotate(${-r}deg)` }}>
+          <circle cx="32" cy="32" r="29" className="bussola-aro" />
+          {Array.from({ length: 24 }, (_, i) => (
+            <line key={i} x1="32" y1="5" x2="32" y2={i % 6 === 0 ? 11 : 8} className="bussola-traco" transform={`rotate(${i * 15} 32 32)`} />
+          ))}
+          <text x="32" y="19" className="bussola-n">N</text>
+          <text x="49" y="35" className="bussola-l">L</text>
+          <text x="32" y="52" className="bussola-l">S</text>
+          <text x="15" y="35" className="bussola-l">O</text>
+          <path d="M32 22 L36 32 L32 30 L28 32 Z" fill="#E53935" />
+          <path d="M32 42 L36 32 L32 34 L28 32 Z" className="bussola-sul" />
+        </g>
+        <path d="M32 1 L35 6 L29 6 Z" className="bussola-indice" />
+      </svg>
+      <span className="bussola-graus">{alerta ? "Tocar" : rumo == null ? "—" : `${pontoCardeal(r)} ${Math.round(r)}°`}</span>
+    </button>
+  );
+}
+
+/* ---------- Nome da rua (OpenStreetMap / Nominatim) ---------- */
+type Pt = { lat: number; lng: number };
+const cacheRua = new Map<string, string>();
+let ultimaConsulta = 0;
+
+async function nomeDaRua(p: Pt): Promise<string | null> {
+  const chave = `${p.lat.toFixed(4)},${p.lng.toFixed(4)}`;
+  if (cacheRua.has(chave)) return cacheRua.get(chave)!;
+  const espera = 1100 - (Date.now() - ultimaConsulta); // regra do serviço: no máx. 1 consulta/s
+  if (espera > 0) await new Promise((r) => setTimeout(r, espera));
+  ultimaConsulta = Date.now();
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=pt-BR&lat=${p.lat}&lon=${p.lng}`);
+    if (!r.ok) return null;
+    const j = await r.json();
+    const a = j.address ?? {};
+    const rua = a.road ?? a.pedestrian ?? a.footway ?? a.path ?? a.square ?? a.park;
+    const bairro = a.suburb ?? a.neighbourhood ?? a.quarter ?? a.city_district;
+    const cidade = a.city ?? a.town ?? a.village ?? a.municipality;
+    const txt = [rua ? `${rua}${a.house_number ? ", " + a.house_number : ""}` : null, bairro, cidade].filter(Boolean).join(" · ");
+    if (txt) cacheRua.set(chave, txt);
+    return txt || null;
+  } catch { return null; }
+}
+
+/** Nome da rua de um ponto; só consulta de novo quando anda mais de 25 m */
+export function useNomeRua(p: Pt | null | undefined) {
+  const [nome, setNome] = useState<string | null>(null);
+  const ultimo = useRef<Pt | null>(null);
+  useEffect(() => {
+    if (!p) return;
+    if (ultimo.current && metros(ultimo.current, p) < 25) return;
+    ultimo.current = p;
+    let vivo = true;
+    nomeDaRua(p).then((n) => { if (vivo && n) setNome(n); });
+    return () => { vivo = false; };
+  }, [p?.lat, p?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
+  return nome;
+}
+
+/* ---------- Mapa ---------- */
+export function MapaBase({ centro, zoom = 14, altura = 320, aoCriar, meuGps = false, endereco, aoMeuLocal }: {
   centro: [number, number];
   zoom?: number;
   altura?: number | string;
   aoCriar: (mapa: L.Map) => void | (() => void);
+  /** mostra a sua posição ao vivo (ponto azul com precisão e direção) */
+  meuGps?: boolean;
+  /** ponto cujo nome de rua aparece no rodapé do mapa (se não vier, usa o seu GPS) */
+  endereco?: [number, number] | null;
+  aoMeuLocal?: (p: { lat: number; lng: number; precisao: number }) => void;
 }) {
   const div = useRef<HTMLDivElement>(null);
   const mapa = useRef<L.Map | null>(null);
-  const tiles = useRef<L.TileLayer | null>(null);
+  const tiles = useRef<L.TileLayer[]>([]);
+  const eu = useRef<{ mk: L.Marker; circ: L.Circle; de: L.LatLng; anim: number } | null>(null);
+  const centrou = useRef(false);
+  const angSeta = useRef(0);
+  const [seguir, setSeguir] = useState(true);
+  const seguirRef = useRef(true);
+  seguirRef.current = seguir;
+  const bussola = useBussola(meuGps);
   const [camada, setCamada] = useState<Camada>(camadaSalva());
+  const [pos, setPos] = useState<{ lat: number; lng: number; precisao: number; direcao: number | null } | null>(null);
+  const [gpsErro, setGpsErro] = useState<string | null>(null);
 
   useEffect(() => {
     if (!div.current) return;
-    const m = L.map(div.current, { zoomControl: true, attributionControl: true }).setView(centro, zoom);
+    const m = L.map(div.current, { zoomControl: true, attributionControl: true, maxZoom: ZOOM_MAX, zoomSnap: 0.5 }).setView(centro, zoom);
+    m.on("dragstart", () => setSeguir(false));
+    L.control.scale({ metric: true, imperial: false, position: "bottomleft" }).addTo(m);
     mapa.current = m;
     const limpar = aoCriar(m);
     setTimeout(() => m.invalidateSize(), 200);
-    return () => { if (typeof limpar === "function") limpar(); m.remove(); mapa.current = null; };
+    return () => { if (typeof limpar === "function") limpar(); m.remove(); mapa.current = null; eu.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     const m = mapa.current;
     if (!m) return;
-    tiles.current?.remove();
+    tiles.current.forEach((t) => t.remove());
     const c = CAMADAS[camada];
-    tiles.current = L.tileLayer(c.url, { attribution: c.attr, maxZoom: c.maxZoom }).addTo(m);
-    if (m.getZoom() > c.maxZoom) m.setZoom(c.maxZoom);
+    const opc = { maxZoom: ZOOM_MAX, maxNativeZoom: c.maxNativeZoom, detectRetina: false, crossOrigin: true, updateWhenIdle: false, keepBuffer: 4 } as L.TileLayerOptions;
+    const base = L.tileLayer(c.url, { ...opc, attribution: c.attr, ...(c.subdomains ? { subdomains: c.subdomains } : {}) }).addTo(m);
+    tiles.current = [base, ...(c.rotulos ?? []).map((u) => L.tileLayer(u, { ...opc, pane: "overlayPane" }).addTo(m))];
     try { localStorage.setItem("pc-camada", camada); } catch { /* ignore */ }
   }, [camada]);
+
+  // GPS ao vivo em alta precisão
+  useEffect(() => {
+    if (!meuGps || !navigator.geolocation) return;
+    const id = navigator.geolocation.watchPosition(
+      (p) => {
+        setGpsErro(null);
+        // rumo do GPS só vale andando (acima de ~4 km/h); parado, quem manda é a bússola
+        const andando = (p.coords.speed ?? 0) > 1.1 && p.coords.heading != null && !Number.isNaN(p.coords.heading);
+        const novo = { lat: p.coords.latitude, lng: p.coords.longitude, precisao: p.coords.accuracy, direcao: andando ? p.coords.heading : null };
+        // ignora leituras muito ruins quando já há uma boa
+        setPos((ant) => (ant && novo.precisao > 150 && ant.precisao < novo.precisao / 2 ? ant : novo));
+        aoMeuLocal?.(novo);
+      },
+      (e) => setGpsErro(e.code === 1 ? "GPS sem permissão" : "Procurando sinal de GPS..."),
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 },
+    );
+    return () => navigator.geolocation.clearWatch(id);
+  }, [meuGps]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const m = mapa.current;
+    if (!m || !pos) return;
+    const ll: L.LatLngExpression = [pos.lat, pos.lng];
+    if (!eu.current) {
+      const circ = L.circle(ll, { radius: pos.precisao, color: "#1E5BB8", weight: 1, opacity: 0.4, fillColor: "#3B82F6", fillOpacity: 0.12, interactive: false }).addTo(m);
+      const mk = L.marker(ll, { icon: iconeSeta(), zIndexOffset: 1000, interactive: false }).addTo(m);
+      eu.current = { mk, circ, de: L.latLng(ll), anim: 0 };
+    } else {
+      // desliza suavemente até a nova posição (acompanha o ritmo do GPS, ~1 s)
+      const e = eu.current;
+      cancelAnimationFrame(e.anim);
+      const de = e.mk.getLatLng(), para = L.latLng(ll), t0 = performance.now(), dur = 900;
+      const passo = (t: number) => {
+        const k = Math.min(1, (t - t0) / dur), f = 1 - Math.pow(1 - k, 3);
+        const atual = L.latLng(de.lat + (para.lat - de.lat) * f, de.lng + (para.lng - de.lng) * f);
+        e.mk.setLatLng(atual); e.circ.setLatLng(atual);
+        if (seguirRef.current) m.panTo(atual, { animate: false });
+        if (k < 1) e.anim = requestAnimationFrame(passo);
+      };
+      e.anim = requestAnimationFrame(passo);
+      e.circ.setRadius(pos.precisao);
+    }
+    if (!centrou.current) { centrou.current = true; m.setView(ll, Math.max(m.getZoom(), 16)); }
+  }, [pos]);
+
+  // gira a seta: rumo do GPS quando anda, bússola quando parado (caminho mais curto, sem "pulo" no 0°/360°)
+  const rumoAtual = pos?.direcao ?? bussola.rumo;
+  useEffect(() => {
+    const el = eu.current?.mk.getElement()?.querySelector(".mk-nav-seta") as SVGElement | null;
+    if (!el || rumoAtual == null) return;
+    angSeta.current += difAng(angSeta.current % 360, rumoAtual);
+    el.style.transform = `rotate(${angSeta.current}deg)`;
+    el.style.opacity = "1";
+  }, [rumoAtual, pos]);
+
+  const pontoRua = endereco ? { lat: endereco[0], lng: endereco[1] } : pos;
+  const rua = useNomeRua(pontoRua);
+
+  function centralizar() {
+    const m = mapa.current;
+    setSeguir(true);
+    if (m && pos) m.setView([pos.lat, pos.lng], Math.max(m.getZoom(), 17), { animate: true });
+  }
 
   return (
     <div className="mapa-wrap" style={{ height: altura }}>
@@ -91,6 +305,20 @@ export function MapaBase({ centro, zoom = 14, altura = 320, aoCriar }: {
           </button>
         ))}
       </div>
+      {meuGps && (
+        <Bussola rumo={rumoAtual} alerta={bussola.precisaPermissao} aoTocar={() => { if (bussola.precisaPermissao) bussola.pedirPermissao(); else centralizar(); }} />
+      )}
+      {meuGps && (
+        <button className={`mapa-eu ${seguir ? "seguindo" : ""}`} aria-label="Seguir minha posição" onClick={centralizar} disabled={!pos}>
+          <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="4" fill="currentColor" /><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" strokeWidth="2" /></svg>
+        </button>
+      )}
+      {(rua || (meuGps && (pos || gpsErro))) && (
+        <div className="mapa-rua">
+          <span className="mapa-rua-nome">📍 {rua ?? (gpsErro || "Buscando nome da rua...")}</span>
+          {meuGps && pos && !endereco && <span className={`mapa-precisao ${pos.precisao <= 20 ? "boa" : pos.precisao <= 60 ? "media" : "ruim"}`}>±{Math.round(pos.precisao)} m</span>}
+        </div>
+      )}
     </div>
   );
 }

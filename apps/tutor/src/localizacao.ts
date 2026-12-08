@@ -19,10 +19,12 @@ export function useLocalizacao() {
   function atualizar() {
     setErro(null);
     if (!navigator.geolocation) { doEndereco(); return; }
-    navigator.geolocation.getCurrentPosition(
-      (p) => setLocal({ lat: p.coords.latitude, lng: p.coords.longitude, origem: "gps" }),
-      () => doEndereco(),
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+    const ok = (p: GeolocationPosition) => setLocal({ lat: p.coords.latitude, lng: p.coords.longitude, origem: "gps" });
+    // tenta o GPS preciso; se demorar ou falhar, usa a posição aproximada (rede) e, por último, o endereço
+    navigator.geolocation.getCurrentPosition(ok, (e) => {
+      if (e.code === 1) return doEndereco();
+      navigator.geolocation.getCurrentPosition(ok, () => doEndereco(), { enableHighAccuracy: false, timeout: 8000, maximumAge: 120000 });
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 });
   }
 
   // eslint-disable-next-line react-hooks/exhaustive-deps

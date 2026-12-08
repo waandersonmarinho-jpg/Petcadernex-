@@ -67,8 +67,8 @@ export default function Buscar() {
       </div>
 
       {verMapa && local && (
-        <MapaBase centro={[local.lat, local.lng]} zoom={13} altura={380} aoCriar={(m) => {
-          L.marker([local.lat, local.lng], { icon: iconeBolinha("#1E5BB8", 20) }).addTo(m).bindTooltip("Você");
+        <MapaBase centro={[local.lat, local.lng]} zoom={13} altura={380} meuGps={local.origem === "gps"} aoCriar={(m) => {
+          if (local.origem !== "gps") L.marker([local.lat, local.lng], { icon: iconeBolinha("#1E5BB8", 20) }).addTo(m).bindTooltip("Seu endereço");
           marcadores.current = L.layerGroup().addTo(m);
           setLista((x) => (x ? [...x] : x)); // redesenha os marcadores
           return () => { marcadores.current = null; };

@@ -162,7 +162,7 @@ export default function Atendimento() {
             {gps.erro ? `⚠️ ${gps.erro}` : gps.ultimo ? `🛰️ GPS ativo · precisão ±${Math.round(gps.ultimo.coords.accuracy)} m · ${gps.enviados} pontos enviados${gps.pendentes ? ` · ${gps.pendentes} aguardando internet` : ""}` : "🛰️ Ligando o GPS..."}
             <br /><b>Mantenha o app aberto e a tela ligada durante o passeio</b> para o tutor acompanhar ao vivo.
           </div>
-          <RastreioAoVivo visitaId={visita.id} modo={visita.modo_gps} aoVivo />
+          <RastreioAoVivo visitaId={visita.id} modo={visita.modo_gps} aoVivo meuGps />
 
           <div className="secao">Fotos ({fotos} enviadas agora)</div>
           <label className="btn sec">📷 Tirar / enviar fotos<input type="file" accept="image/*" capture="environment" multiple hidden onChange={(e) => enviarFotos(e.target.files)} /></label>

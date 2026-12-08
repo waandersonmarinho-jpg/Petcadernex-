@@ -46,8 +46,8 @@ export default function Online() {
       <h1>📍 Pet sitters e dog walkers online</h1>
       {erro && <p className="aviso erro">{erro} <button className="link" onClick={atualizar}>Tentar de novo</button></p>}
       {local && (
-        <MapaBase centro={[local.lat, local.lng]} zoom={13} altura="52dvh" aoCriar={(m) => {
-          L.marker([local.lat, local.lng], { icon: iconeBolinha("#1E5BB8", 22) }).addTo(m).bindTooltip("Você está aqui");
+        <MapaBase centro={[local.lat, local.lng]} zoom={13} altura="52dvh" meuGps={local.origem === "gps"} aoCriar={(m) => {
+          if (local.origem !== "gps") L.marker([local.lat, local.lng], { icon: iconeBolinha("#1E5BB8", 22) }).addTo(m).bindTooltip("Seu endereço");
           circulo.current = L.circle([local.lat, local.lng], { radius: raio * 1000, color: "#1E5BB8", weight: 1, fillOpacity: 0.05 }).addTo(m);
           grupo.current = L.layerGroup().addTo(m);
           setLista((x) => [...x]);

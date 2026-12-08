@@ -33,7 +33,7 @@ export default defineConfig({
         runtimeCaching: [
           {
             // azulejos do mapa ficam em cache para abrir mais rápido
-            urlPattern: /^https:\/\/(.*\.)?(tile\.openstreetmap\.org|opentopomap\.org|arcgisonline\.com)\/.*/,
+            urlPattern: /^https:\/\/(.*\.)?(tile\.openstreetmap\.org|opentopomap\.org|arcgisonline\.com|basemaps\.cartocdn\.com)\/.*/,
             handler: "CacheFirst",
             options: { cacheName: "mapa", expiration: { maxEntries: 800, maxAgeSeconds: 60 * 60 * 24 * 14 } },
           },

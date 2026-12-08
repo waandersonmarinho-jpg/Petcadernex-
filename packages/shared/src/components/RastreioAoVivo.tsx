@@ -6,8 +6,8 @@ import { GraficoGPS } from "./GraficoGPS";
 import { calcular, escutarRastreio, MODOS_GPS, type ModoGps, type Ponto, type PontoSerie } from "../gps";
 import { distancia, duracao } from "../format";
 
-export function RastreioAoVivo({ visitaId, modo = "padrao", aoVivo = true, centroInicial }: {
-  visitaId: string; modo?: ModoGps; aoVivo?: boolean; centroInicial?: [number, number];
+export function RastreioAoVivo({ visitaId, modo = "padrao", aoVivo = true, centroInicial, meuGps = false }: {
+  visitaId: string; modo?: ModoGps; aoVivo?: boolean; centroInicial?: [number, number]; meuGps?: boolean;
 }) {
   const [pontos, setPontos] = useState<Ponto[]>([]);
   const [seguir, setSeguir] = useState(true);
@@ -62,7 +62,7 @@ export function RastreioAoVivo({ visitaId, modo = "padrao", aoVivo = true, centr
         <label className="seguir"><input type="checkbox" checked={seguir} onChange={(e) => setSeguir(e.target.checked)} /> Seguir</label>
       </div>
 
-      <MapaBase centro={centro} zoom={16} altura={340} aoCriar={(m) => { mapa.current = m; camadas.current = {}; m.on("dragstart", () => setSeguir(false)); }} />
+      <MapaBase centro={centro} zoom={16} altura={340} meuGps={meuGps} endereco={meuGps ? null : ultimo ? [ultimo.lat, ultimo.lng] : null} aoCriar={(m) => { mapa.current = m; camadas.current = {}; m.on("dragstart", () => setSeguir(false)); }} />
 
       <div className="stats">
         <div><b>{distancia(est.distanciaM)}</b><span>Distância</span></div>
