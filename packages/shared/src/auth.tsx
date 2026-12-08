@@ -54,8 +54,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 /** Tela de entrar / criar conta. `tipo` define o app (tutor ou cuidadora). */
-export function AuthPage({ tipo, titulo, subtitulo }: { tipo: "tutor" | "cuidadora"; titulo: string; subtitulo: string }) {
-  const [modo, setModo] = useState<"entrar" | "criar" | "esqueci">("entrar");
+export function AuthPage({ tipo, titulo, subtitulo, modoInicial = "entrar" }: { tipo: "tutor" | "cuidadora"; titulo: string; subtitulo: string; modoInicial?: "entrar" | "criar" }) {
+  const [modo, setModo] = useState<"entrar" | "criar" | "esqueci">(modoInicial);
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");

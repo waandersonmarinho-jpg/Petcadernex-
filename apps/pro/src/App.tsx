@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import { AuthPage, Layout, Protegido, AceiteRegrasPro } from "@petcadernex/shared";
+import { Layout, Protegido, AceiteRegrasPro } from "@petcadernex/shared";
+import Entrada from "./Entrada";
 import { Moderacao } from "@petcadernex/shared";
 import Inicio from "./pages/Inicio";
 import Agenda from "./pages/Agenda";
@@ -17,9 +18,7 @@ const menu = [
 
 export default function App() {
   return (
-    <Protegido tipo="cuidadora" login={
-      <AuthPage tipo="cuidadora" titulo="DogWalks" subtitulo="Área profissional para pet sitters e dog walkers" />
-    }>
+    <Protegido tipo="cuidadora" login={<Entrada />}>
       <AceiteRegrasPro>
       <Layout marca="DogWalks" menu={menu}>
         <AlertaPedidos />
