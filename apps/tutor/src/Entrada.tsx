@@ -114,8 +114,16 @@ export default function Entrada() {
       </section>
 
       <footer className="entrada-rodape">
-        <p>© {new Date().getFullYear()} PetCadernex</p>
-        <p>É dog walker ou pet sitter? Acesse <a href={enderecoOutroApp("tutor")}>o app DogWalks</a></p>
+        <div className="rodape-dev">
+          <span className="rodape-label">Desenvolvido por</span>
+          <strong>Cadernex Labs</strong>
+          <span>Tecnologia para o cuidado de pets</span>
+        </div>
+        <div className="rodape-info">
+          <p>📧 <a href="mailto:contato@petcadernex.com.br">contato@petcadernex.com.br</a></p>
+          <p>É dog walker ou pet sitter? Acesse <a href={enderecoOutroApp("tutor")}>o app DogWalks</a></p>
+        </div>
+        <p className="rodape-copy">© {new Date().getFullYear()} PetCadernex · Todos os direitos reservados.</p>
       </footer>
     </div>
   );
