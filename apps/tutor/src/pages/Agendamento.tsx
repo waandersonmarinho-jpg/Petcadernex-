@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   supabase, Cabecalho, Avatar, StatusBadge, Carregando, Chat, Diario,
-  reais, dataHora, TIPOS_SERVICO, erroMsg, ResumoValores,
+  reais, dataHora, TIPOS_SERVICO, erroMsg, ResumoValores, latir, prepararSom,
 } from "@petcadernex/shared";
 
 export default function Agendamento() {
@@ -40,10 +40,15 @@ export default function Agendamento() {
   }
 
   useEffect(() => {
+    prepararSom();
     carregar();
     // status e pagamento em tempo real (o Pix confirma sozinho)
     const canal = supabase.channel(`ag-${id}`)
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "agendamentos", filter: `id=eq.${id}` }, carregar)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "agendamentos", filter: `id=eq.${id}` }, (msg) => {
+        // late quando a cuidadora aceita, quando o Pix confirma e quando o passeio começa
+        if (["aceito", "pago", "em_andamento", "concluido"].includes((msg.new as any)?.status)) latir();
+        carregar();
+      })
       .on("postgres_changes", { event: "*", schema: "public", table: "pagamentos", filter: `agendamento_id=eq.${id}` }, carregar)
       .subscribe();
     return () => { supabase.removeChannel(canal); };

@@ -28,7 +28,7 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: "/index.html",
-        globPatterns: ["**/*.{js,css,html,png,svg,ico}"],
+        globPatterns: ["**/*.{js,css,html,png,svg,ico,jpg,mp3}"],
         runtimeCaching: [
           {
             // azulejos do mapa ficam em cache para abrir mais rápido

@@ -232,3 +232,17 @@ textarea.input { min-height: 80px; resize: vertical; }
 .resumo { background: var(--azul-bg); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
 .resumo div { display: flex; justify-content: space-between; padding: 4px 0; font-size: .92rem; }
 .resumo .resumo-total { border-top: 1px dashed var(--azul-borda); margin-top: 4px; padding-top: 8px; font-weight: 800; color: var(--azul-escuro); font-size: 1.05rem; }
+
+/* Alerta de pedido novo (app Pro) */
+.alerta-pedido { position: fixed; z-index: 1000; left: 10px; right: 10px; top: calc(58px + env(safe-area-inset-top));
+  display: flex; align-items: center; gap: 10px; background: var(--azul-escuro); color: #fff; border-radius: 16px;
+  padding: 12px; box-shadow: 0 8px 24px rgba(16,35,63,.35); animation: alerta-entra .3s ease, pulsar-borda 1.2s infinite; max-width: 740px; margin: 0 auto; }
+.alerta-pedido-ic { font-size: 2rem; animation: balanca .5s ease-in-out infinite alternate; }
+.alerta-pedido-txt { flex: 1; min-width: 0; }
+.alerta-pedido-txt b { display: block; font-size: 1.05rem; }
+.alerta-pedido-txt span { font-size: .85rem; opacity: .9; }
+.alerta-pedido .btn { margin: 0; }
+.alerta-fechar { background: none; border: 0; color: #fff; font-size: 1.1rem; cursor: pointer; padding: 4px 6px; }
+@keyframes alerta-entra { from { transform: translateY(-20px); opacity: 0; } }
+@keyframes pulsar-borda { 50% { box-shadow: 0 0 0 4px rgba(58,141,222,.6), 0 8px 24px rgba(16,35,63,.35); } }
+@keyframes balanca { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }

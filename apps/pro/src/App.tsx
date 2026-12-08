@@ -5,6 +5,7 @@ import Agenda from "./pages/Agenda";
 import Atendimento from "./pages/Atendimento";
 import Financeiro from "./pages/Financeiro";
 import Perfil from "./pages/Perfil";
+import { AlertaPedidos } from "./alertaPedidos";
 
 const menu = [
   { para: "/", icone: "🏠", texto: "Início" },
@@ -19,6 +20,7 @@ export default function App() {
       <AuthPage tipo="cuidadora" titulo="PetCadernex Pro" subtitulo="Área profissional para pet sitters e dog walkers" />
     }>
       <Layout marca="PetCadernex Pro" menu={menu}>
+        <AlertaPedidos />
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/agenda" element={<Agenda />} />

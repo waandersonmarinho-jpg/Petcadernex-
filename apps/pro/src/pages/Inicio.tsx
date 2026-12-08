@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { supabase, useAuth, Avatar, StatusBadge, dataHora, reais, TIPOS_SERVICO, erroMsg, Carrossel } from "@petcadernex/shared";
+import { supabase, useAuth, Avatar, StatusBadge, dataHora, reais, TIPOS_SERVICO, erroMsg, Carrossel, latir, pararAlerta, somAtivo, definirSom } from "@petcadernex/shared";
 import { useOnline } from "../gpsEnvio";
 
 export default function Inicio() {
@@ -30,12 +30,14 @@ export default function Inicio() {
     const canal = supabase.channel("pedidos")
       .on("postgres_changes", { event: "*", schema: "public", table: "agendamentos", filter: `cuidadora_id=eq.${perfil.id}` }, () => {
         carregar();
-        if ("vibrate" in navigator) navigator.vibrate(200);
       }).subscribe();
     return () => { supabase.removeChannel(canal); };
   }, [perfil]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [som, setSom] = useState(somAtivo());
+
   async function responder(id: string, aceitar: boolean) {
+    pararAlerta();
     const { error } = await supabase.rpc("responder_agendamento", { p_id: id, p_aceitar: aceitar });
     if (error) setMsg(erroMsg(error)); else carregar();
   }
@@ -56,6 +58,15 @@ export default function Inicio() {
           {erro && <p className="pequeno" style={{ color: "var(--vermelho)" }}>{erro}</p>}
         </div>
         <label className="switch"><input type="checkbox" checked={online} onChange={(e) => setOnline(e.target.checked)} /><span /></label>
+      </div>
+
+      <div className="card online-toggle">
+        <div>
+          <b>🔊 Alerta de latido</b>
+          <p className="muted pequeno">Quando chega um pedido, o app late "au-au" e vibra. Deixe o app aberto e o volume ligado.</p>
+          <button className="btn sec pequeno" onClick={() => latir()}>🐕 Testar latido</button>
+        </div>
+        <label className="switch"><input type="checkbox" checked={som} onChange={(e) => { setSom(e.target.checked); definirSom(e.target.checked); }} /><span /></label>
       </div>
 
       {msg && <p className="aviso erro">{msg}</p>}

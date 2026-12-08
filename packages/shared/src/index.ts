@@ -11,3 +11,4 @@ export * from "./components/Diario";
 export * from "./components/DadosPessoais";
 export * from "./components/Carrossel";
 export * from "./taxas";
+export * from "./alerta";
