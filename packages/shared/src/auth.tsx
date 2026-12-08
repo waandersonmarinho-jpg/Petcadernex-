@@ -65,12 +65,13 @@ export function AuthPage({ tipo, titulo, subtitulo }: { tipo: "tutor" | "cuidado
     setMsg(null); setOcupado(true);
     try {
       if (modo === "criar") {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email, password: senha,
           options: { data: { tipo, nome }, emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        setMsg("Conta criada! Confira seu e-mail para confirmar o cadastro.");
+        // Sem confirmação de e-mail no Supabase, o cadastro já volta logado e o app abre sozinho.
+        if (!data.session) setMsg("Conta criada! Confira seu e-mail para confirmar o cadastro.");
       } else if (modo === "entrar") {
         const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
         if (error) throw error;
