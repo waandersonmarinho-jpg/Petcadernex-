@@ -101,7 +101,6 @@
 .historia-texto, .historia-como, .historia-acoes, .historia-outras { max-width: 680px; margin: 0 auto; padding: 22px 20px 0; }
 .historia-texto h2, .historia-como h2 { font-size: 1.25rem; color: #154489; margin: 0 0 10px; }
 .historia-texto p { font-size: 1.02rem; line-height: 1.6; color: #2B3A52; margin: 0 0 12px; }
-.historia-texto p:first-of-type::first-letter { font-size: 2.4rem; float: left; line-height: 1; margin: 2px 6px 0 0; color: #1E5BB8; font-weight: 800; }
 .historia-como ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .historia-como li { background: #EEF4FC; border-radius: 12px; padding: 12px 14px 12px 40px; position: relative; color: #2B3A52; line-height: 1.45; }
 .historia-como li::before { content: "✓"; position: absolute; left: 14px; top: 11px; color: #16A34A; font-weight: 900; }

@@ -21,15 +21,14 @@ const vantagens = [
   { ic: "/icones/pix.png", t: "Pague com Pix", d: "Pagamento rápido e seguro direto pelo app." },
 ];
 
-type Historia = { titulo: string; frase: string; historia: string[]; comoFunciona: string[]; cta: string };
+type Historia = { titulo: string; frase: string; sobre: string[]; comoFunciona: string[]; cta: string };
 const historias: Historia[] = [
   {
     titulo: "Dog walkers perto de você",
-    frase: "Quem cuida do seu cão pode estar a poucas quadras.",
-    historia: [
-      "A Juliana sai cedo para o trabalho e só volta à noite. O Thor, um labrador de 3 anos, passava o dia inteiro sozinho no apartamento, entediado e roendo o sofá.",
-      "Numa terça-feira, ela abriu o PetCadernex, liberou a localização e viu na hora quem fazia passeios no bairro dela. Escolheu a Camila, que mora a duas ruas e tinha ótimas avaliações de outros tutores.",
-      "Hoje o Thor passeia todo dia ao meio-dia. Volta cansado, feliz, e o sofá agradece.",
+    frase: "Profissionais qualificados na sua região, com disponibilidade em tempo real.",
+    sobre: [
+      "O PetCadernex localiza dog walkers e pet sitters que atendem no seu endereço, com base no raio de atendimento definido por cada profissional.",
+      "A busca considera o tipo de serviço, a data desejada e a disponibilidade da agenda. Os resultados mostram preço, avaliações e distância aproximada.",
     ],
     comoFunciona: [
       "Buscamos dog walkers e pet sitters dentro do raio de atendimento de cada um.",
@@ -41,11 +40,10 @@ const historias: Historia[] = [
   },
   {
     titulo: "Profissionais verificados",
-    frase: "Só entra quem prova que é quem diz ser.",
-    historia: [
-      "O Carlos tinha medo de entregar a Mel, uma vira-lata idosa, para um desconhecido. Já tinha ouvido histórias ruins de anúncios na internet.",
-      "No PetCadernex, ele viu o selo de verificado no perfil do Diego: o profissional tinha enviado selfie e documento, aprovados pela nossa equipe. Leu as avaliações de outros tutores e marcou o primeiro passeio.",
-      "Na porta, o Diego só pôde levar a Mel depois de digitar o código de retirada que apareceu no celular do Carlos. Ele relaxou na hora.",
+    frase: "Identidade confirmada e conduta acompanhada em todos os atendimentos.",
+    sobre: [
+      "Todos os profissionais passam por verificação de identidade antes de aparecer nas buscas. A análise é feita pela equipe do PetCadernex.",
+      "A conta só é liberada após a conferência da selfie com o documento oficial e o aceite das regras de conduta e bem-estar animal.",
     ],
     comoFunciona: [
       "Todo profissional envia uma selfie tirada na hora e a foto do RG ou da CNH. Nossa equipe compara o rosto e o nome antes de liberar o perfil.",
@@ -53,15 +51,14 @@ const historias: Historia[] = [
       "O cão só sai de casa com o código de retirada, que fica no seu celular.",
       "Os profissionais aceitam regras de bem-estar animal baseadas na lei: maus-tratos são crime e levam à exclusão imediata.",
     ],
-    cta: "Quero um profissional verificado",
+    cta: "Criar minha conta",
   },
   {
     titulo: "Passeio ao vivo",
-    frase: "Acompanhe cada passo, de onde você estiver.",
-    historia: [
-      "A Fernanda estava numa reunião longa quando lembrou que o Bob, seu beagle, estava passeando pela primeira vez com um dog walker novo.",
-      "Ela abriu o PetCadernex embaixo da mesa e viu o pontinho do Bob andando pelo parque, a rota desenhada no mapa e uma foto dele cheirando uma árvore.",
-      "No fim, chegou o diário do passeio: 40 minutos, 2,3 km, água oferecida e uma observação carinhosa. Ela voltou para a reunião sorrindo.",
+    frase: "Localização em tempo real e relatório completo de cada passeio.",
+    sobre: [
+      "Durante o atendimento, a localização do profissional é enviada em tempo real e exibida no mapa do aplicativo.",
+      "Ao final, o tutor recebe o relatório completo do passeio, com trajeto, tempo, distância, fotos e checklist de cuidados.",
     ],
     comoFunciona: [
       "O GPS do profissional manda a posição durante todo o passeio. Você vê tudo no mapa por satélite, com o nome das ruas.",
@@ -69,15 +66,14 @@ const historias: Historia[] = [
       "Você recebe fotos, o checklist (água, xixi, cocô) e um relato no final.",
       "Avisos chegam no celular quando o passeio começa e quando termina.",
     ],
-    cta: "Quero acompanhar ao vivo",
+    cta: "Criar minha conta",
   },
   {
     titulo: "Pague com Pix",
-    frase: "Rápido, seguro e sem surpresa no valor.",
-    historia: [
-      "O Rafael marcou um passeio de 40 minutos para a Luna. Antes de confirmar, o app mostrou tudo: o valor do passeio, a taxa de serviço e o total, sem letras miúdas.",
-      "Ele pagou com o Pix copia e cola em segundos. O dinheiro ficou guardado pela plataforma e só foi liberado para a dog walker quando o passeio terminou.",
-      "Na hora, ele baixou o comprovante em PDF, com a rota do dinheiro, e guardou para as contas da casa.",
+    frase: "Pagamento instantâneo, valores transparentes e proteção até a conclusão do serviço.",
+    sobre: [
+      "O pagamento é feito por Pix, com processamento pela Woovi, instituição regulada pelo Banco Central.",
+      "O valor fica retido pela plataforma e só é repassado ao profissional após a conclusão do atendimento, o que protege o tutor em caso de cancelamento.",
     ],
     comoFunciona: [
       "Você paga por Pix (QR Code ou copia e cola), processado pela Woovi.",
@@ -85,7 +81,7 @@ const historias: Historia[] = [
       "O total mostra o preço do serviço, a taxa de 10% e a taxa do app de R$ 2,00.",
       "Comprovante em PDF disponível no app depois do pagamento.",
     ],
-    cta: "Criar minha conta grátis",
+    cta: "Criar minha conta",
   },
 ];
 
@@ -128,8 +124,8 @@ export default function Entrada() {
           <p>{h.frase}</p>
         </div>
         <section className="historia-texto">
-          <h2>Uma história real do dia a dia</h2>
-          {h.historia.map((par, k) => <p key={k}>{par}</p>)}
+          <h2>Sobre o recurso</h2>
+          {h.sobre.map((par, k) => <p key={k}>{par}</p>)}
         </section>
         <section className="historia-como">
           <h2>Como funciona</h2>
@@ -197,7 +193,7 @@ export default function Entrada() {
               <img className="ic" src={v.ic} alt="" width={64} height={64} loading="lazy" />
               <h3>{v.t}</h3>
               <p>{v.d}</p>
-              <span className="entrada-saiba">Ver história ›</span>
+              <span className="entrada-saiba">Saiba mais ›</span>
             </button>
           ))}
         </div>

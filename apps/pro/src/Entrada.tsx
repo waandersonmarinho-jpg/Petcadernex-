@@ -21,15 +21,14 @@ const vantagens = [
   { ic: "/icones/receba.png", t: "Receba por Pix", d: "Finalizou o passeio, o pagamento vai para a sua chave Pix." },
 ];
 
-type Historia = { titulo: string; frase: string; historia: string[]; comoFunciona: string[]; cta: string };
+type Historia = { titulo: string; frase: string; sobre: string[]; comoFunciona: string[]; cta: string };
 const historias: Historia[] = [
   {
     titulo: "Pedidos da sua região",
-    frase: "Os clientes estão perto. O app avisa você.",
-    historia: [
-      "A Bianca estuda à tarde e tinha as manhãs livres. Gostava de cães, mas não sabia como encontrar clientes sem gastar com anúncio.",
-      "Ela criou a conta no DogWalks, definiu um raio de 3 km a partir de casa e tocou em \"Ficar online\". Em menos de uma hora, o celular latiu: um tutor do prédio vizinho queria um passeio para o Max.",
-      "Hoje ela tem clientes fixos no próprio bairro e não perde tempo no trânsito entre um passeio e outro.",
+    frase: "Demanda local entregue diretamente no seu celular.",
+    sobre: [
+      "O DogWalks envia ao profissional os pedidos de tutores localizados dentro do raio de atendimento que ele mesmo define.",
+      "Com o status online ativado, o profissional aparece no mapa da região e recebe alertas de novos pedidos em tempo real.",
     ],
     comoFunciona: [
       "Você escolhe a sua base e o raio de atendimento. Só recebe pedidos de quem está dentro dele.",
@@ -37,15 +36,14 @@ const historias: Historia[] = [
       "Cada pedido chega com notificação e um alerta de latido, mesmo com o app fechado.",
       "Você vê a nota do tutor antes de aceitar e decide se quer o atendimento.",
     ],
-    cta: "Quero receber pedidos",
+    cta: "Criar minha conta",
   },
   {
     titulo: "Passeios em grupo",
-    frase: "Mais cães no mesmo passeio, mais renda na mesma hora.",
-    historia: [
-      "O Marcos fazia um passeio por vez e sentia que o dia rendia pouco.",
-      "No DogWalks, ele passou a aceitar tutores que pedem passeio para mais de um cão. Numa mesma saída, leva a Pipoca, o Thor e o Bento, todos da mesma casa, em um único atendimento, e ganha um adicional por cada cão a mais.",
-      "Com organização e cães que se dão bem, ele aproveita melhor cada hora de trabalho.",
+    frase: "Atendimento de múltiplos cães com remuneração adicional por animal.",
+    sobre: [
+      "O profissional pode atender mais de um cão do mesmo tutor em um único passeio, com valor adicional por cão.",
+      "O limite de 4 cães por passeio segue as boas práticas de bem-estar animal adotadas pela plataforma.",
     ],
     comoFunciona: [
       "O tutor pode incluir vários cães no mesmo pedido. Você vê porte, temperamento e cuidados de cada um antes de aceitar.",
@@ -53,15 +51,14 @@ const historias: Historia[] = [
       "Você define o preço do serviço (mínimo de R$ 35,00) e um valor adicional por cão extra.",
       "O checklist e o diário são preenchidos para cada cão.",
     ],
-    cta: "Quero ganhar mais",
+    cta: "Criar minha conta",
   },
   {
     titulo: "GPS profissional",
-    frase: "Quem mostra o trabalho ganha a confiança do tutor.",
-    historia: [
-      "A Patrícia perdia clientes porque os tutores ficavam inseguros: \"Será que ela passeou mesmo os 40 minutos?\"",
-      "Com o DogWalks, ela liga o GPS profissional ao pegar o cão. O tutor acompanha a rota ao vivo, recebe fotos e, no fim, o diário com distância, tempo e observações.",
-      "Os tutores passaram a recomendar a Patrícia para os vizinhos. As avaliações de 5 estrelas viraram a melhor propaganda dela.",
+    frase: "Rastreamento preciso que comprova a qualidade do seu serviço.",
+    sobre: [
+      "O GPS registra todo o trajeto do passeio e compartilha a localização com o tutor em tempo real.",
+      "O registro detalhado comprova a execução do serviço e fortalece a reputação do profissional na plataforma.",
     ],
     comoFunciona: [
       "Dois modos de GPS: Padrão (economiza bateria) e Profissional (mais preciso, com gráfico de altitude e velocidade).",
@@ -69,15 +66,14 @@ const historias: Historia[] = [
       "Seta de direção, bússola e nome da rua ajudam a se orientar.",
       "Fotos, checklist e relato no final mostram ao tutor o cuidado que você teve.",
     ],
-    cta: "Quero o GPS profissional",
+    cta: "Criar minha conta",
   },
   {
     titulo: "Receba por Pix",
-    frase: "Finalizou o passeio, o dinheiro vai para você.",
-    historia: [
-      "O Lucas já tinha levado calote de cliente que dizia \"te pago amanhã\".",
-      "No DogWalks, o tutor paga por Pix antes do passeio e a plataforma guarda o valor. Quando o Lucas finaliza o atendimento, o repasse vai direto para a chave Pix do CPF dele.",
-      "Agora ele trabalha tranquilo: o dinheiro está garantido antes mesmo de sair com o cão.",
+    frase: "Recebimento garantido e transferência automática ao concluir o serviço.",
+    sobre: [
+      "O pagamento do tutor é confirmado por Pix antes do início do atendimento e fica retido pela plataforma.",
+      "Ao finalizar o serviço, o valor líquido é transferido automaticamente para a chave Pix cadastrada pelo profissional.",
     ],
     comoFunciona: [
       "O pagamento é confirmado direto no banco (Woovi) antes do atendimento começar.",
@@ -85,7 +81,7 @@ const historias: Historia[] = [
       "O repasse vai para a chave Pix no seu nome (CPF ou CNPJ) assim que você finaliza.",
       "Você vê tudo em Ganhos e baixa o comprovante em PDF de cada recebimento.",
     ],
-    cta: "Quero ser dog walker",
+    cta: "Criar minha conta",
   },
 ];
 
@@ -128,8 +124,8 @@ export default function Entrada() {
           <p>{h.frase}</p>
         </div>
         <section className="historia-texto">
-          <h2>Uma história real do dia a dia</h2>
-          {h.historia.map((par, k) => <p key={k}>{par}</p>)}
+          <h2>Sobre o recurso</h2>
+          {h.sobre.map((par, k) => <p key={k}>{par}</p>)}
         </section>
         <section className="historia-como">
           <h2>Como funciona</h2>
@@ -197,7 +193,7 @@ export default function Entrada() {
               <img className="ic" src={v.ic} alt="" width={64} height={64} loading="lazy" />
               <h3>{v.t}</h3>
               <p>{v.d}</p>
-              <span className="entrada-saiba">Ver história ›</span>
+              <span className="entrada-saiba">Saiba mais ›</span>
             </button>
           ))}
         </div>
