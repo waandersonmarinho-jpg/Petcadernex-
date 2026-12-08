@@ -15,10 +15,10 @@ function IconeLogin() {
 }
 
 const vantagens = [
-  { ic: "🔎", t: "Dog walkers perto de você", d: "Encontre profissionais da sua região em poucos toques." },
-  { ic: "✅", t: "Profissionais verificados", d: "Identidade conferida por selfie e documento, com avaliações de outros tutores." },
-  { ic: "📍", t: "Passeio ao vivo", d: "Acompanhe no mapa por onde seu cão está passeando." },
-  { ic: "💳", t: "Pague com Pix", d: "Pagamento rápido e seguro direto pelo app." },
+  { ic: "/icones/buscar.png", t: "Dog walkers perto de você", d: "Encontre profissionais da sua região em poucos toques." },
+  { ic: "/icones/verificado.png", t: "Profissionais verificados", d: "Identidade conferida por selfie e documento, com avaliações de outros tutores." },
+  { ic: "/icones/aovivo.png", t: "Passeio ao vivo", d: "Acompanhe no mapa por onde seu cão está passeando." },
+  { ic: "/icones/pix.png", t: "Pague com Pix", d: "Pagamento rápido e seguro direto pelo app." },
 ];
 
 const passos = [
@@ -73,7 +73,7 @@ export default function Entrada() {
         <div className="entrada-grade">
           {vantagens.map((v) => (
             <div key={v.t} className="entrada-vantagem">
-              <span className="ic">{v.ic}</span>
+              <img className="ic" src={v.ic} alt="" width={64} height={64} loading="lazy" />
               <h3>{v.t}</h3>
               <p>{v.d}</p>
             </div>
