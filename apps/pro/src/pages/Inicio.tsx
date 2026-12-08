@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { supabase, useAuth, Avatar, StatusBadge, dataHora, reais, TIPOS_SERVICO, erroMsg, Carrossel, latir, pararAlerta, somAtivo, definirSom, AtivarNotificacoes } from "@petcadernex/shared";
+import { supabase, useAuth, Avatar, StatusBadge, dataHora, reais, TIPOS_SERVICO, erroMsg, Carrossel, latir, pararAlerta, somAtivo, definirSom, AtivarNotificacoes, NotaCliente, buscarReputacao } from "@petcadernex/shared";
 import { useOnline } from "../gpsEnvio";
 
 export default function Inicio() {
@@ -11,6 +11,7 @@ export default function Inicio() {
   const [pedidos, setPedidos] = useState<any[]>([]);
   const [proximos, setProximos] = useState<any[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
+  const [reps, setReps] = useState<Record<string, any>>({});
 
   async function carregar() {
     if (!perfil) return;
@@ -21,6 +22,7 @@ export default function Inicio() {
       supabase.from("agendamentos").select(sel).eq("cuidadora_id", perfil.id).in("status", ["aceito", "pago", "em_andamento"]).order("inicio").limit(10),
     ]);
     setCad(c); setPedidos(p ?? []); setProximos(x ?? []);
+    setReps(await buscarReputacao([...(p ?? []), ...(x ?? [])].map((a: any) => a.tutor_id)));
   }
 
   useEffect(() => {
@@ -79,7 +81,7 @@ export default function Inicio() {
         <div key={a.id} className="card">
           <div className="item">
             <Avatar url={a.tutor?.foto_url} nome={a.tutor?.nome} tam={44} />
-            <div className="info"><b>{a.tutor?.nome}</b>
+            <div className="info"><b>{a.tutor?.nome} <NotaCliente rep={reps[a.tutor_id]} /></b>
               <span className="muted pequeno">{TIPOS_SERVICO[a.tipo_servico]} · {a.pet_ids.length} cão(es) · {dataHora(a.inicio)}</span></div>
             <div style={{ textAlign: "right" }}><span className="muted pequeno">você recebe</span><div className="preco">{reais(a.repasse_centavos)}</div></div>
           </div>

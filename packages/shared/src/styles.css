@@ -249,3 +249,11 @@ textarea.input { min-height: 80px; resize: vertical; }
 
 .notif { border-color: var(--azul); border-width: 2px; }
 .notif b { color: var(--azul-escuro); }
+
+/* Avaliações */
+.avaliar { border-color: #f59e0b; border-width: 2px; }
+.avaliar .estrelas { display: flex; justify-content: center; gap: 4px; }
+.avaliar .estrelas button { font-size: 2.4rem; }
+.rotulo-nota { text-align: center; font-weight: 700; color: var(--azul-escuro); margin: 0; }
+.aval-item { border-top: 1px solid var(--azul-borda); padding: 10px 0 4px; }
+.aval-item p { margin: 4px 0 0; }

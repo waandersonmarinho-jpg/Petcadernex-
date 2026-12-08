@@ -14,3 +14,4 @@ export * from "./taxas";
 export * from "./alerta";
 export * from "./push";
 export * from "./components/AtivarNotificacoes";
+export * from "./components/Avaliacao";

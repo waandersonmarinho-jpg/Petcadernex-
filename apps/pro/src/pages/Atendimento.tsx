@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   supabase, Cabecalho, Avatar, StatusBadge, Carregando, Chat, Diario, RastreioAoVivo,
-  dataHora, data as fData, TIPOS_SERVICO, CHECKLIST, MODOS_GPS, enviarImagem, erroMsg, ResumoValores, type ModoGps,
+  dataHora, data as fData, TIPOS_SERVICO, CHECKLIST, MODOS_GPS, enviarImagem, erroMsg, ResumoValores, AvaliarCard, NotaCliente, buscarReputacao, type ModoGps,
 } from "@petcadernex/shared";
 import { useEnvioGps } from "../gpsEnvio";
 
@@ -23,6 +23,8 @@ export default function Atendimento() {
   const [aba, setAba] = useState<"ficha" | "chat" | "diario">("ficha");
   const [msg, setMsg] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [rep, setRep] = useState<any>(null);
+  const [avaliou, setAvaliou] = useState(false);
 
   const gps = useEnvioGps(visita?.id ?? null, visita?.modo_gps ?? modo);
 
@@ -31,6 +33,11 @@ export default function Atendimento() {
       .select("*, tutor:profiles!agendamentos_tutor_id_fkey(nome, foto_url)").eq("id", id).single();
     setAg(a);
     if (!a) return;
+    buscarReputacao([a.tutor_id]).then((r) => setRep(r[a.tutor_id]));
+    if (a.status === "concluido") {
+      const { data: av } = await supabase.from("avaliacoes_tutor").select("nota").eq("agendamento_id", id).maybeSingle();
+      setAvaliou(!!av);
+    }
     if (["aceito", "pago", "em_andamento", "concluido"].includes(a.status)) {
       const { data: p } = await supabase.from("pets").select("*").in("id", a.pet_ids);
       setPets(p ?? []);
@@ -102,7 +109,7 @@ export default function Atendimento() {
       <div className="card">
         <div className="item">
           <Avatar url={ag.tutor?.foto_url} nome={ag.tutor?.nome} />
-          <div className="info"><b>{ag.tutor?.nome}</b><span className="muted pequeno">{dataHora(ag.inicio)} → {dataHora(ag.fim)}</span></div>
+          <div className="info"><b>{ag.tutor?.nome} <NotaCliente rep={rep} /></b><span className="muted pequeno">{dataHora(ag.inicio)} → {dataHora(ag.fim)}</span></div>
           <StatusBadge status={ag.status} />
         </div>
         <ResumoValores visao="pro" preco={ag.preco_servico_centavos} taxaCliente={ag.taxa_cliente_centavos}
@@ -173,6 +180,18 @@ export default function Atendimento() {
           <button className="btn" disabled={ocupado} onClick={finalizar}>{concluir ? "✅ Finalizar e devolver" : "Encerrar esta visita"}</button>
         </div>
       )}
+
+      {ag.status === "concluido" && !avaliou && (
+        <AvaliarCard titulo={`Como foi com ${ag.tutor?.nome?.split(" ")[0] ?? "o cliente"}?`}
+          subtitulo="Sua avaliação ajuda outros profissionais. O cliente vê a nota, mas não vê quem deu cada uma."
+          sugestoes={["Pontual na entrega", "Cão bem cuidado", "Educado", "Informações claras", "Cão dócil", "Pagou certinho"]}
+          aoEnviar={async (nota, comentario) => {
+            const { error } = await supabase.rpc("avaliar_tutor", { p_agendamento: id, p_nota: nota, p_comentario: comentario });
+            if (error) throw error;
+            setAvaliou(true);
+          }} />
+      )}
+      {ag.status === "concluido" && avaliou && <p className="aviso">⭐ Você já avaliou este cliente. Obrigado!</p>}
 
       <div className="abas">
         <button className={aba === "ficha" ? "ativa" : ""} onClick={() => setAba("ficha")}>🐶 Ficha</button>

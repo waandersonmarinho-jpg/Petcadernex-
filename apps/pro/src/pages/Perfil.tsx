@@ -1,6 +1,6 @@
 // Perfil da cuidadora: dados pessoais, perfil profissional, chave Pix e serviços/preços.
 import { useEffect, useState } from "react";
-import { supabase, useAuth, DadosPessoais, reais, TIPOS_SERVICO, CATEGORIAS, erroMsg, useTaxas, calcularValores } from "@petcadernex/shared";
+import { supabase, useAuth, DadosPessoais, reais, TIPOS_SERVICO, CATEGORIAS, erroMsg, useTaxas, calcularValores, MinhasAvaliacoes } from "@petcadernex/shared";
 
 export default function Perfil() {
   const { perfil, sair, session } = useAuth();
@@ -146,6 +146,8 @@ export default function Perfil() {
         })()}
         <p className="muted pequeno">Preço mínimo: {reais(taxas.preco_minimo_centavos)}. Passeio padrão: {reais(taxas.passeio_preco_padrao_centavos)} por {taxas.passeio_duracao_padrao_min} min. Salvar um tipo que já existe atualiza o preço.</p>
       </div>
+
+      <MinhasAvaliacoes titulo="O que os clientes dizem de você" />
 
       <button className="btn perigo" onClick={sair}>Sair</button>
     </>

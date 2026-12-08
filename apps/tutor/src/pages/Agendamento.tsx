@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   supabase, Cabecalho, Avatar, StatusBadge, Carregando, Chat, Diario,
-  reais, dataHora, TIPOS_SERVICO, erroMsg, ResumoValores, latir, prepararSom,
+  reais, dataHora, TIPOS_SERVICO, erroMsg, ResumoValores, latir, prepararSom, AvaliarCard,
 } from "@petcadernex/shared";
 
 export default function Agendamento() {
@@ -16,8 +16,6 @@ export default function Agendamento() {
   const [gerando, setGerando] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
-  const [nota, setNota] = useState(0);
-  const [coment, setComent] = useState("");
   const [avaliado, setAvaliado] = useState(false);
 
   async function carregar() {
@@ -77,9 +75,10 @@ export default function Agendamento() {
     if (error) setMsg(erroMsg(error)); else carregar();
   }
 
-  async function avaliar() {
-    const { error } = await supabase.rpc("avaliar", { p_agendamento: id, p_nota: nota, p_comentario: coment || null });
-    if (error) setMsg(erroMsg(error)); else setAvaliado(true);
+  async function avaliar(nota: number, comentario: string) {
+    const { error } = await supabase.rpc("avaliar", { p_agendamento: id, p_nota: nota, p_comentario: comentario || null });
+    if (error) throw error;
+    setAvaliado(true);
   }
 
   if (!ag) return <Carregando />;
@@ -140,12 +139,10 @@ export default function Agendamento() {
 
       {/* AVALIAÇÃO */}
       {ag.status === "concluido" && !avaliado && (
-        <div className="card">
-          <h2>Como foi?</h2>
-          <div className="estrelas">{[1, 2, 3, 4, 5].map((n) => <button key={n} className={n <= nota ? "on" : ""} onClick={() => setNota(n)}>★</button>)}</div>
-          <textarea className="input" placeholder="Conte como foi (opcional)" value={coment} onChange={(e) => setComent(e.target.value)} />
-          <button className="btn" disabled={!nota} onClick={avaliar}>Enviar avaliação</button>
-        </div>
+        <AvaliarCard titulo={`Como foi com ${ag.cuidadora?.nome?.split(" ")[0] ?? "o profissional"}?`}
+          subtitulo="Sua avaliação ajuda outros tutores a escolher."
+          sugestoes={["Pontual", "Carinhoso com o cão", "Mandou fotos", "Boa comunicação", "Cuidadoso", "Seguiu as instruções"]}
+          aoEnviar={avaliar} />
       )}
       {avaliado && <p className="aviso">⭐ Obrigado pela avaliação!</p>}
 
