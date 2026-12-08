@@ -16,6 +16,8 @@ export * from "./push";
 export * from "./components/AtivarNotificacoes";
 export * from "./components/Avaliacao";
 export * from "./tema";
+export * from "./components/BaixarApp";
+export * from "./components/Moderacao";
 export * from "./comprovante";
 export * from "./components/Configuracoes";
 export * from "./components/Verificacao";

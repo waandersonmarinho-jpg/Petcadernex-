@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { AuthPage, Layout, Protegido } from "@petcadernex/shared";
+import { Moderacao } from "@petcadernex/shared";
 import Inicio from "./pages/Inicio";
 import PetForm from "./pages/PetForm";
 import Buscar from "./pages/Buscar";
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/agendamentos" element={<Agendamentos />} />
           <Route path="/agendamentos/:id" element={<Agendamento />} />
           <Route path="/perfil" element={<Perfil />} />
+          <Route path="/moderacao" element={<Moderacao />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </Layout>

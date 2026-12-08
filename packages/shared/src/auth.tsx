@@ -1,9 +1,11 @@
+import { BaixarApp, LinkOutroApp } from "./components/BaixarApp";
 import { createContext, useContext, useEffect, useState, type ReactNode, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase, erroMsg } from "./supabase";
 import { Carrossel } from "./components/Carrossel";
 
-export type Perfil = { id: string; tipo: "tutor" | "cuidadora" | "admin"; nome: string; foto_url: string | null };
+export type Perfil = { id: string; tipo: "tutor" | "cuidadora" | "admin"; nome: string; foto_url: string | null;
+  suspenso_ate?: string | null; suspenso_motivo?: string | null };
 
 type Ctx = {
   session: Session | null;
@@ -93,6 +95,7 @@ export function AuthPage({ tipo, titulo, subtitulo }: { tipo: "tutor" | "cuidado
         <img src="/icon-192.png" alt="" width={72} height={72} />
         <h1>{titulo}</h1>
         <p>{subtitulo}</p>
+        <BaixarApp app={tipo === "tutor" ? "tutor" : "pro"} />
       </div>
       <div className="auth-fotos">
         <Carrossel altura={190} legendas={tipo === "tutor"
@@ -125,6 +128,7 @@ export function AuthPage({ tipo, titulo, subtitulo }: { tipo: "tutor" | "cuidado
           }}>Entrar com Google</button>
         )}
       </form>
+      <LinkOutroApp app={tipo === "tutor" ? "tutor" : "pro"} />
     </div>
   );
 }
@@ -134,6 +138,20 @@ export function Protegido({ tipo, login, children }: { tipo: "tutor" | "cuidador
   const { session, perfil, carregando, sair } = useAuth();
   if (carregando || (session && !perfil)) return <div className="centro"><div className="spinner" /></div>;
   if (!session) return <>{login}</>;
+  if (perfil?.suspenso_ate && new Date(perfil.suspenso_ate) > new Date()) {
+    const semPrazo = new Date(perfil.suspenso_ate).getFullYear() > 9000 || perfil.suspenso_ate === "infinity";
+    return (
+      <div className="centro pad">
+        <div className="card">
+          <h2>🚫 Conta suspensa</h2>
+          <p>{semPrazo ? "Sua conta está suspensa." : `Sua conta está suspensa até ${new Date(perfil.suspenso_ate).toLocaleString("pt-BR")}.`}</p>
+          {perfil.suspenso_motivo && <p className="pequeno">Motivo: {perfil.suspenso_motivo}</p>}
+          <p className="muted pequeno">Para recorrer, fale com o suporte: contato@petcadernex.com.br</p>
+          <button className="btn sec" onClick={sair}>Sair</button>
+        </div>
+      </div>
+    );
+  }
   if (perfil && perfil.tipo !== tipo && perfil.tipo !== "admin") {
     const outro = tipo === "tutor" ? "pro.petcadernex.com.br" : "petcadernex.com.br";
     return (

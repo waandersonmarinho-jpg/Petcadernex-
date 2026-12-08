@@ -357,3 +357,30 @@ textarea.input { min-height: 80px; resize: vertical; }
 .bussola-graus { font-size: .68rem; font-weight: 700; color: var(--titulo); line-height: 1.2; }
 .bussola.off .bussola-disco { opacity: .5; }
 .mapa-eu.seguindo { background: var(--azul); color: #fff; }
+
+/* Baixar o app */
+.baixar-app { margin: 14px auto 0; max-width: 360px; }
+.baixar-app.compacto { margin: 0 0 12px; max-width: none; }
+.btn-baixar { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; border: 0; cursor: pointer;
+  background: #fff; color: #0F2747; border-radius: 14px; padding: 10px 14px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.btn-baixar b { display: block; font-size: .95rem; }
+.btn-baixar small { display: block; font-size: .75rem; color: #4B5563; }
+.baixar-ic { font-size: 1.5rem; }
+.baixar-app.compacto .btn-baixar { background: var(--azul); color: #fff; }
+.baixar-app.compacto .btn-baixar small { color: #DCE9FB; }
+.baixar-ajuda { margin-top: 8px; background: var(--card); color: var(--texto); border-radius: 12px; padding: 10px 14px; text-align: left; font-size: .85rem; box-shadow: var(--sombra); }
+.baixar-ajuda ol { margin: 0 0 6px; padding-left: 18px; }
+.link-outro-app { display: block; text-align: center; margin: 14px 16px 24px; font-size: .88rem; font-weight: 600; color: var(--azul); }
+
+/* Moderação */
+.mod-abas { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+.mod-abas button { flex-shrink: 0; border: 1px solid var(--azul-borda); background: var(--card); color: var(--texto); border-radius: 99px; padding: 7px 12px; font-size: .82rem; font-weight: 600; cursor: pointer; }
+.mod-abas button.ativa { background: var(--azul); color: #fff; border-color: var(--azul); }
+.mod-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.mod-num { text-align: left; background: var(--card); border: 1px solid var(--azul-borda); border-left-width: 4px; border-radius: 12px; padding: 10px 12px; cursor: pointer; color: var(--texto); }
+.mod-num b { display: block; font-size: 1.35rem; color: var(--titulo); }
+.mod-num span { font-size: .75rem; color: var(--muted); }
+.mod-foto { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 10px; background: var(--azul-bg); }
+.mod-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.mod-acoes .btn { width: auto; margin: 0; }
+.badge.vermelho { background: #FEE2E2; color: #B91C1C; }

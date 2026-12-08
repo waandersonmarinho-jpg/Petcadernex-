@@ -2,10 +2,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase, useAuth, DadosPessoais, reais, TIPOS_SERVICO, CATEGORIAS, erroMsg, useTaxas, calcularValores, MinhasAvaliacoes,
-  Secao, NotificacoesConfig, ContaSeguranca, ExcluirConta, VerificacaoIdentidade, TemaSeletor, RegrasPro } from "@petcadernex/shared";
+  Secao, NotificacoesConfig, ContaSeguranca, ExcluirConta, VerificacaoIdentidade, TemaSeletor, RegrasPro, BaixarApp, useEhModerador } from "@petcadernex/shared";
 
 export default function Perfil() {
   const { perfil, session } = useAuth();
+  const moderador = useEhModerador();
   const [c, setC] = useState<any>(null);
   const [servicos, setServicos] = useState<any[]>([]);
   const taxas = useTaxas();
@@ -93,6 +94,7 @@ export default function Perfil() {
       <p className="muted pequeno">{session?.user.email} · {c?.verificada ? <span className="badge verde">✔ Verificada</span> : <span className="badge amarelo">Em análise</span>}
         {c && !c.ativa && <> · <span className="badge cinza">Perfil pausado</span></>}</p>
       {msg && <p className="aviso">{msg}</p>}
+      {moderador && <Link className="btn" to="/moderacao" style={{ marginBottom: 12 }}>🛡️ Painel de moderação</Link>}
 
       <Secao icone="👤" titulo="Dados pessoais" sub="Nome, telefone, foto e endereço de base">
         <DadosPessoais textoLocal="Sua base de atendimento (centro do raio onde você atende)" />
@@ -188,6 +190,8 @@ export default function Perfil() {
       <Secao icone="🔔" titulo="Notificações e latido">
         <NotificacoesConfig app="pro" comLatido />
       </Secao>
+
+      <BaixarApp app="pro" compacto />
 
       <Secao icone="🎨" titulo="Aparência" sub="Tema claro, escuro ou automático">
         <TemaSeletor />
