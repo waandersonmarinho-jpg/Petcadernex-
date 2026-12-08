@@ -1,5 +1,5 @@
 /* Página de entrada do DogWalks */
-.entrada { background: #fff; color: #10233F; min-height: 100dvh; }
+.entrada { background: #fff; color: #10233F; min-height: 100dvh; overflow-x: hidden; }
 .entrada h1, .entrada h2, .entrada h3 { color: inherit; }
 
 .entrada-hero { position: relative; min-height: 100dvh; background-size: cover; background-position: center 30%;
