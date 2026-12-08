@@ -4,12 +4,14 @@ import { useParams } from "react-router-dom";
 import {
   supabase, Cabecalho, Avatar, StatusBadge, Carregando, Chat, Diario,
   reais, dataHora, TIPOS_SERVICO, erroMsg, ResumoValores, latir, prepararSom, AvaliarCard,
+  useAuth, baixarComprovante,
 } from "@petcadernex/shared";
 
 export default function Agendamento() {
   const { id } = useParams() as { id: string };
   const [ag, setAg] = useState<any>(null);
   const [pag, setPag] = useState<any>(null);
+  const { perfil } = useAuth();
   const [codigo, setCodigo] = useState<string | null>(null);
   const [contato, setContato] = useState<any>(null);
   const [aba, setAba] = useState<"diario" | "chat">("diario");
@@ -96,6 +98,16 @@ export default function Agendamento() {
         </div>
         <ResumoValores visao="tutor" preco={ag.preco_servico_centavos} taxaCliente={ag.taxa_cliente_centavos}
           taxaApp={ag.taxa_app_centavos} taxaPro={ag.taxa_profissional_centavos} total={ag.valor_centavos} repasse={ag.repasse_centavos} />
+        {pag?.status === "pago" && (
+          <button className="btn sec" onClick={() => baixarComprovante({
+            visao: "tutor", pagamentoId: pag.id, correlationId: pag.correlation_id, servico: TIPOS_SERVICO[ag.tipo_servico],
+            inicio: ag.inicio, tutorNome: perfil?.nome, profissionalNome: ag.cuidadora?.nome,
+            precoServico: ag.preco_servico_centavos, taxaCliente: ag.taxa_cliente_centavos, taxaApp: ag.taxa_app_centavos,
+            taxaProfissional: ag.taxa_profissional_centavos, total: pag.valor_centavos, repasse: pag.repasse_centavos,
+            pagoEm: pag.pago_em, repasseStatus: pag.repasse_status, repasseEm: pag.repasse_em,
+            percentCliente: ag.preco_servico_centavos ? Math.round((ag.taxa_cliente_centavos / ag.preco_servico_centavos) * 100) : undefined,
+          })}>📄 Comprovante de pagamento (PDF)</button>
+        )}
         {contato?.telefone && <a className="btn sec" href={`https://wa.me/55${contato.telefone.replace(/\D/g, "").replace(/^55/, "")}`} target="_blank" rel="noreferrer">💬 WhatsApp da cuidadora</a>}
       </div>
 

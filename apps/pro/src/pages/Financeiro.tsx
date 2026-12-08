@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { supabase, useAuth, reais, dataHora, TIPOS_SERVICO, Carregando } from "@petcadernex/shared";
+import { supabase, useAuth, reais, dataHora, TIPOS_SERVICO, Carregando, baixarComprovante, mascararChave } from "@petcadernex/shared";
 
 const REPASSE: Record<string, { texto: string; cor: string }> = {
   retido: { texto: "Retido até o fim do serviço", cor: "amarelo" },
@@ -18,6 +18,25 @@ export default function Financeiro() {
   const [recarga, setRecarga] = useState(0);
   const [msg, setMsg] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [chave, setChave] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!perfil) return;
+    supabase.from("cuidadoras").select("tipo_chave_pix, chave_pix").eq("profile_id", perfil.id).maybeSingle()
+      .then(({ data }) => setChave(mascararChave(data?.tipo_chave_pix, data?.chave_pix)));
+  }, [perfil]);
+
+  function comprovante(l: any) {
+    const a = l.agendamento;
+    baixarComprovante({
+      visao: "pro", pagamentoId: l.id, correlationId: l.correlation_id, servico: TIPOS_SERVICO[a.tipo_servico],
+      inicio: a.inicio, tutorNome: a.tutor?.nome, profissionalNome: perfil?.nome,
+      precoServico: a.preco_servico_centavos, taxaProfissional: a.taxa_profissional_centavos,
+      total: l.valor_centavos, repasse: l.repasse_centavos, pagoEm: l.pago_em,
+      repasseStatus: l.repasse_status, repasseEm: l.repasse_em, chavePix: chave,
+      percentProfissional: a.preco_servico_centavos ? Math.round((a.taxa_profissional_centavos / a.preco_servico_centavos) * 100) : undefined,
+    });
+  }
 
   async function receberAgora() {
     setEnviando(true); setMsg(null);
@@ -67,7 +86,10 @@ export default function Financeiro() {
             <span className="muted pequeno">{dataHora(l.agendamento.inicio)} · serviço {reais(l.agendamento.preco_servico_centavos)} · taxa 5% {reais(l.agendamento.taxa_profissional_centavos)}</span>
             <span className={`badge ${REPASSE[l.repasse_status].cor}`}>{REPASSE[l.repasse_status].texto}</span>
           </div>
-          <span className="preco">{reais(l.repasse_centavos)}</span>
+          <div style={{ textAlign: "right" }}>
+            <span className="preco">{reais(l.repasse_centavos)}</span>
+            <button className="btn sec pequeno" style={{ marginTop: 6 }} onClick={() => comprovante(l)}>📄 PDF</button>
+          </div>
         </div>
       ))}
     </>
