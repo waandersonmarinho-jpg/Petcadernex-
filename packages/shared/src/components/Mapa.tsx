@@ -1,30 +1,15 @@
-// Mapa base: Ruas (nítido em tela de celular), Relevo e Satélite com nomes de ruas,
+// Mapa base: Satélite com nomes de ruas por cima,
 // GPS ao vivo (ponto azul + precisão + direção) e nome da rua atual. Sem chave de API.
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { metros } from "../gps";
 
-export type Camada = "ruas" | "relevo" | "satelite";
+export type Camada = "satelite";
 
 type Def = { nome: string; url: string; attr: string; maxNativeZoom: number; subdomains?: string; rotulos?: string[] };
 const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
 const CAMADAS: Record<Camada, Def> = {
-  ruas: {
-    nome: "Ruas",
-    // CARTO Voyager: versão @2x em telas de alta resolução, nomes de ruas legíveis
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    attr: "© OpenStreetMap © CARTO",
-    maxNativeZoom: 20,
-    subdomains: "abcd",
-  },
-  relevo: {
-    nome: "Relevo",
-    url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
-    attr: "© OpenStreetMap, SRTM | © OpenTopoMap (CC-BY-SA)",
-    maxNativeZoom: 17,
-    subdomains: "abc",
-  },
   satelite: {
     nome: "Satélite",
     url: `${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`,
@@ -38,10 +23,6 @@ const CAMADAS: Record<Camada, Def> = {
   },
 };
 const ZOOM_MAX = 20;
-
-function camadaSalva(): Camada {
-  try { return (localStorage.getItem("pc-camada") as Camada) || "ruas"; } catch { return "ruas"; }
-}
 
 /** Ícone redondo (evita o problema de ícones padrão do Leaflet no Vite) */
 export function iconeBolinha(cor: string, tamanho = 18, texto = "") {
@@ -204,7 +185,7 @@ export function MapaBase({ centro, zoom = 14, altura = 320, aoCriar, meuGps = fa
   const seguirRef = useRef(true);
   seguirRef.current = seguir;
   const bussola = useBussola(meuGps);
-  const [camada, setCamada] = useState<Camada>(camadaSalva());
+  const camada: Camada = "satelite";
   const [pos, setPos] = useState<{ lat: number; lng: number; precisao: number; direcao: number | null } | null>(null);
   const [gpsErro, setGpsErro] = useState<string | null>(null);
 
@@ -228,7 +209,6 @@ export function MapaBase({ centro, zoom = 14, altura = 320, aoCriar, meuGps = fa
     const opc = { maxZoom: ZOOM_MAX, maxNativeZoom: c.maxNativeZoom, detectRetina: false, crossOrigin: true, updateWhenIdle: false, keepBuffer: 4 } as L.TileLayerOptions;
     const base = L.tileLayer(c.url, { ...opc, attribution: c.attr, ...(c.subdomains ? { subdomains: c.subdomains } : {}) }).addTo(m);
     tiles.current = [base, ...(c.rotulos ?? []).map((u) => L.tileLayer(u, { ...opc, pane: "overlayPane" }).addTo(m))];
-    try { localStorage.setItem("pc-camada", camada); } catch { /* ignore */ }
   }, [camada]);
 
   // GPS ao vivo em alta precisão
@@ -298,13 +278,6 @@ export function MapaBase({ centro, zoom = 14, altura = 320, aoCriar, meuGps = fa
   return (
     <div className="mapa-wrap" style={{ height: altura }}>
       <div ref={div} className="mapa" />
-      <div className="mapa-camadas">
-        {(Object.keys(CAMADAS) as Camada[]).map((k) => (
-          <button key={k} className={k === camada ? "ativa" : ""} onClick={() => setCamada(k)}>
-            {CAMADAS[k].nome}
-          </button>
-        ))}
-      </div>
       {meuGps && (
         <Bussola rumo={rumoAtual} alerta={bussola.precisaPermissao} aoTocar={() => { if (bussola.precisaPermissao) bussola.pedirPermissao(); else centralizar(); }} />
       )}
