@@ -46,23 +46,24 @@ export function iconeFoto(url: string | null, online: boolean) {
 
 // Seta de navegação (gira com o rumo); a rotação é feita direto no elemento, sem recriar o ícone
 function iconeSeta() {
+  // bolinha branca com um cachorrinho visto de cima; o bico azul aponta para a direção
   return L.divIcon({
-    className: "", iconSize: [40, 40], iconAnchor: [20, 20],
-    // cachorrinho visto de cima: a cabeça aponta para a direção em que a pessoa anda
-    html: `<div class="mk-nav"><div class="mk-nav-pulso"></div><svg class="mk-nav-seta" viewBox="0 0 40 40" width="40" height="40">
-      <g fill="#1E6FE8" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
-        <path d="M20 32 Q24 35.5 21.5 39" fill="none" stroke="#fff" stroke-width="5"/>
-        <path d="M20 32 Q24 35.5 21.5 39" fill="none" stroke="#1E6FE8" stroke-width="2.6"/>
+    className: "", iconSize: [48, 48], iconAnchor: [24, 24],
+    html: `<div class="mk-nav"><div class="mk-nav-pulso"></div><svg class="mk-nav-seta" viewBox="0 0 48 48" width="48" height="48">
+      <path d="M24 0 L29.5 6.8 L18.5 6.8 Z" fill="#1E6FE8"/>
+      <circle cx="24" cy="24" r="17.5" fill="#fff" stroke="#1E6FE8" stroke-width="3"/>
+      <g transform="translate(24 24) scale(.7) translate(-20 -21)" fill="#1E6FE8" stroke="#1E6FE8" stroke-width="1.2" stroke-linejoin="round">
+        <path d="M20 32 Q24 35.5 21.5 39" fill="none" stroke-width="2.8" stroke-linecap="round"/>
         <rect x="8.5" y="15.5" width="4.4" height="7.5" rx="2.2" transform="rotate(-25 10.7 19.2)"/>
         <rect x="27.1" y="15.5" width="4.4" height="7.5" rx="2.2" transform="rotate(25 29.3 19.2)"/>
         <rect x="9" y="26" width="4.4" height="7.5" rx="2.2" transform="rotate(25 11.2 29.7)"/>
         <rect x="26.6" y="26" width="4.4" height="7.5" rx="2.2" transform="rotate(-25 28.8 29.7)"/>
         <ellipse cx="20" cy="24" rx="7.5" ry="10"/>
-        <ellipse cx="12.8" cy="10" rx="2.8" ry="5" transform="rotate(40 12.8 10)"/>
-        <ellipse cx="27.2" cy="10" rx="2.8" ry="5" transform="rotate(-40 27.2 10)"/>
+        <ellipse cx="12.8" cy="10" rx="2.8" ry="5" transform="rotate(40 12.8 10)" fill="#154489" stroke="#154489"/>
+        <ellipse cx="27.2" cy="10" rx="2.8" ry="5" transform="rotate(-40 27.2 10)" fill="#154489" stroke="#154489"/>
         <ellipse cx="20" cy="10" rx="5.8" ry="6.5"/>
-      </g>
-      <ellipse cx="20" cy="4.4" rx="1.8" ry="1.3" fill="#10233F"/></svg></div>`,
+        <ellipse cx="20" cy="4.4" rx="1.8" ry="1.3" fill="#10233F" stroke="none"/>
+      </g></svg></div>`,
   });
 }
 

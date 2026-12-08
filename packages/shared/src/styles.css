@@ -341,8 +341,8 @@ textarea.input { min-height: 80px; resize: vertical; }
 :root[data-tema="escuro"] .mapa .leaflet-control-zoom a { background: var(--card); color: var(--texto); border-color: var(--azul-borda); }
 
 /* Seta de navegação */
-.mk-nav { position: relative; width: 40px; height: 40px; }
-.mk-nav-pulso { position: absolute; inset: 8px; border-radius: 50%; background: rgba(30,111,232,.25); animation: pulso-nav 2s infinite; }
+.mk-nav { position: relative; width: 48px; height: 48px; }
+.mk-nav-pulso { position: absolute; inset: 4px; border-radius: 50%; background: rgba(30,111,232,.25); animation: pulso-nav 2s infinite; }
 .mk-nav-seta { position: absolute; inset: 0; transition: transform .35s linear; opacity: .9; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); will-change: transform; }
 @keyframes pulso-nav { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
 /* Bússola leve */
