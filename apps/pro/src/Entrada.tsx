@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AuthPage } from "@petcadernex/shared";
+import { AuthPage, enderecoOutroApp } from "@petcadernex/shared";
 import "./entrada.css";
 
 type Tela = "entrada" | "entrar" | "criar";
@@ -123,7 +123,7 @@ export default function Entrada() {
 
       <footer className="entrada-rodape">
         <p>© {new Date().getFullYear()} DogWalks · PetCadernex</p>
-        <p>É tutor de cão? Acesse <a href="https://petcadernex.com.br">petcadernex.com.br</a></p>
+        <p>É tutor de cão? Acesse <a href={enderecoOutroApp("pro")}>o app PetCadernex</a></p>
       </footer>
     </div>
   );

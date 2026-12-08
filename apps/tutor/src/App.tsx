@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import { AuthPage, Layout, Protegido } from "@petcadernex/shared";
+import { Layout, Protegido } from "@petcadernex/shared";
+import Entrada from "./Entrada";
 import { Moderacao } from "@petcadernex/shared";
 import Inicio from "./pages/Inicio";
 import PetForm from "./pages/PetForm";
@@ -20,9 +21,7 @@ const menu = [
 
 export default function App() {
   return (
-    <Protegido tipo="tutor" login={
-      <AuthPage tipo="tutor" titulo="PetCadernex" subtitulo="Cuidadoras de confiança para o seu cão" />
-    }>
+    <Protegido tipo="tutor" login={<Entrada />}>
       <Layout marca="PetCadernex" menu={menu}>
         <Routes>
           <Route path="/" element={<Inicio />} />
