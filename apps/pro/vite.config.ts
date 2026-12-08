@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["icon-192.png", "icon-512.png", "apple-touch-icon.png"],
       manifest: {
-        name: "PetCadernex Pro",
-        short_name: "PetCadernex Pro",
+        name: "DogWalks",
+        short_name: "DogWalks",
         description: "Área profissional das cuidadoras de cães (pet sitters).",
         lang: "pt-BR",
         start_url: "/",

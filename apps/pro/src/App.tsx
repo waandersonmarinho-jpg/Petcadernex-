@@ -18,10 +18,10 @@ const menu = [
 export default function App() {
   return (
     <Protegido tipo="cuidadora" login={
-      <AuthPage tipo="cuidadora" titulo="PetCadernex Pro" subtitulo="Área profissional para pet sitters e dog walkers" />
+      <AuthPage tipo="cuidadora" titulo="DogWalks" subtitulo="Área profissional para pet sitters e dog walkers" />
     }>
       <AceiteRegrasPro>
-      <Layout marca="PetCadernex Pro" menu={menu}>
+      <Layout marca="DogWalks" menu={menu}>
         <AlertaPedidos />
         <Routes>
           <Route path="/" element={<Inicio />} />

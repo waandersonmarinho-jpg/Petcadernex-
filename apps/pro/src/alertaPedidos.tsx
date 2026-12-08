@@ -20,7 +20,7 @@ export function AlertaPedidos() {
           setPedido(a);
           alertaRepetido(6, 4000);
           const t = document.title;
-          document.title = "🐾 Novo pedido! · PetCadernex Pro";
+          document.title = "🐾 Novo pedido! · DogWalks";
           setTimeout(() => { document.title = t; }, 30_000);
         })
       .subscribe();

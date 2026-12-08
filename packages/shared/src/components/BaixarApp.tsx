@@ -30,7 +30,7 @@ export function BaixarApp({ app, compacto }: { app: "tutor" | "pro"; compacto?: 
   useEffect(() => { const f = () => atualizar((n) => n + 1); ouvintes.add(f); return () => { ouvintes.delete(f); }; }, []);
 
   if (instalado()) return null;
-  const nome = app === "pro" ? "PetCadernex Pro" : "PetCadernex";
+  const nome = app === "pro" ? "DogWalks" : "PetCadernex";
 
   async function instalar() {
     if (aviso) {
@@ -72,7 +72,7 @@ export function BaixarApp({ app, compacto }: { app: "tutor" | "pro"; compacto?: 
 export function LinkOutroApp({ app }: { app: "tutor" | "pro" }) {
   return (
     <a className="link-outro-app" href={enderecoOutroApp(app)}>
-      {app === "tutor" ? "🐾 É pet sitter ou dog walker? Baixe o app PetCadernex Pro" : "🐶 É tutor de cão? Baixe o app PetCadernex"}
+      {app === "tutor" ? "🐾 É pet sitter ou dog walker? Baixe o app DogWalks" : "🐶 É tutor de cão? Baixe o app PetCadernex"}
     </a>
   );
 }

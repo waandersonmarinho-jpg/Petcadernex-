@@ -85,7 +85,7 @@ export function AceiteRegrasPro({ children }: { children: ReactNode }) {
   return (
     <div className="pagina-centro" style={{ padding: 16, maxWidth: 640, margin: "0 auto" }}>
       <h1>Regras do profissional</h1>
-      <p className="muted pequeno">Leia antes de começar a atender pelo PetCadernex Pro.</p>
+      <p className="muted pequeno">Leia antes de começar a atender pelo DogWalks.</p>
       <div className="card" style={{ maxHeight: "60vh", overflowY: "auto" }}><RegrasPro /></div>
       <label className="pequeno" style={{ display: "flex", gap: 8, alignItems: "flex-start", margin: "14px 0" }}>
         <input type="checkbox" checked={marcado} onChange={(e) => setMarcado(e.target.checked)} style={{ width: 20, height: 20, flexShrink: 0 }} />
