@@ -1,9 +1,11 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import { AuthProvider } from "@petcadernex/shared";
+import { AuthProvider, iniciarTema } from "@petcadernex/shared";
 import "@petcadernex/shared/src/styles.css";
 import App from "./App";
+
+iniciarTema();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

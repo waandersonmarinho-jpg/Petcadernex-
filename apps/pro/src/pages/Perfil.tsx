@@ -1,9 +1,11 @@
-// Perfil da cuidadora: dados pessoais, perfil profissional, chave Pix e serviços/preços.
+// Configurações do profissional: tudo editável, do perfil à exclusão da conta.
 import { useEffect, useState } from "react";
-import { supabase, useAuth, DadosPessoais, reais, TIPOS_SERVICO, CATEGORIAS, erroMsg, useTaxas, calcularValores, MinhasAvaliacoes } from "@petcadernex/shared";
+import { Link } from "react-router-dom";
+import { supabase, useAuth, DadosPessoais, reais, TIPOS_SERVICO, CATEGORIAS, erroMsg, useTaxas, calcularValores, MinhasAvaliacoes,
+  Secao, NotificacoesConfig, ContaSeguranca, ExcluirConta, VerificacaoIdentidade, TemaSeletor, RegrasPro } from "@petcadernex/shared";
 
 export default function Perfil() {
-  const { perfil, sair, session } = useAuth();
+  const { perfil, session } = useAuth();
   const [c, setC] = useState<any>(null);
   const [servicos, setServicos] = useState<any[]>([]);
   const taxas = useTaxas();
@@ -62,6 +64,24 @@ export default function Perfil() {
     if (error) setMsg(erroMsg(error)); else { setNovo({ ...novo, preco: "", adicional: "", descricao: "" }); carregar(); }
   }
 
+  async function excluirServico(s: any) {
+    if (!confirm(`Excluir o serviço "${TIPOS_SERVICO[s.tipo]}"?`)) return;
+    const { error } = await supabase.from("servicos").delete().eq("id", s.id);
+    if (error) {
+      // já tem agendamentos ligados: em vez de apagar, pausa
+      await supabase.from("servicos").update({ ativo: false }).eq("id", s.id);
+      setMsg("Esse serviço já tem atendimentos no histórico, então foi pausado em vez de excluído.");
+    }
+    carregar();
+  }
+
+  async function pausarPerfil(ativa: boolean) {
+    const { error } = await supabase.from("cuidadoras").update({ ativa }).eq("profile_id", perfil!.id);
+    if (error) return setMsg(erroMsg(error));
+    if (!ativa) await supabase.from("cuidadoras_online").delete().eq("cuidadora_id", perfil!.id);
+    carregar();
+  }
+
   async function alternar(s: any) {
     await supabase.from("servicos").update({ ativo: !s.ativo }).eq("id", s.id);
     carregar();
@@ -69,14 +89,24 @@ export default function Perfil() {
 
   return (
     <>
-      <h1>Meu perfil</h1>
-      <p className="muted pequeno">{session?.user.email} · {c?.verificada ? <span className="badge verde">✔ Verificada</span> : <span className="badge amarelo">Em análise</span>}</p>
+      <h1>Configurações</h1>
+      <p className="muted pequeno">{session?.user.email} · {c?.verificada ? <span className="badge verde">✔ Verificada</span> : <span className="badge amarelo">Em análise</span>}
+        {c && !c.ativa && <> · <span className="badge cinza">Perfil pausado</span></>}</p>
+      {msg && <p className="aviso">{msg}</p>}
 
-      <DadosPessoais textoLocal="Sua base de atendimento (centro do raio onde você atende)" />
+      <Secao icone="👤" titulo="Dados pessoais" sub="Nome, telefone, foto e endereço de base">
+        <DadosPessoais textoLocal="Sua base de atendimento (centro do raio onde você atende)" />
+      </Secao>
+
+      {c && !c.verificada && (
+        <Secao icone="🤳" titulo="Verificação de identidade" sub="Selfie + documento para aparecer na busca" aberta>
+          <VerificacaoIdentidade />
+        </Secao>
+      )}
 
       {c && (
+        <Secao icone="🐾" titulo="Perfil profissional e Pix" sub="Como atua, raio, chave Pix e CNPJ">
         <div className="card form">
-          <h2>Perfil profissional</h2>
           <label>Como você atua</label>
           <div style={{ marginBottom: 10 }}>
             {Object.entries(CATEGORIAS).map(([k, v]) => {
@@ -111,18 +141,20 @@ export default function Perfil() {
           </div>
           <button className="btn" onClick={salvarProf}>Salvar perfil profissional</button>
         </div>
+        </Secao>
       )}
 
-      {msg && <p className="aviso">{msg}</p>}
-
-      <div className="secao">Serviços e preços</div>
+      <Secao icone="💲" titulo="Serviços e preços" sub="Criar, editar, pausar ou excluir">
       {servicos.map((s) => (
         <div key={s.id} className="card item">
           <div className="info">
             <b>{TIPOS_SERVICO[s.tipo]} {!s.ativo && <span className="badge cinza">pausado</span>}</b>
             <span className="muted pequeno">{reais(s.preco_centavos)}{s.tipo === "hospedagem" ? "/dia" : ""}{s.duracao_min ? ` · ${s.duracao_min} min` : ""}{s.adicional_pet_centavos ? ` · +${reais(s.adicional_pet_centavos)} por cão extra` : ""}</span>
           </div>
-          <button className="btn sec pequeno" onClick={() => alternar(s)}>{s.ativo ? "Pausar" : "Ativar"}</button>
+          <div style={{ display: "flex", gap: 6 }}>
+            <button className="btn sec pequeno" onClick={() => alternar(s)}>{s.ativo ? "Pausar" : "Ativar"}</button>
+            <button className="btn sec pequeno" aria-label="Excluir serviço" onClick={() => excluirServico(s)}>🗑️</button>
+          </div>
         </div>
       ))}
       <div className="card form">
@@ -144,12 +176,47 @@ export default function Perfil() {
           const v = calcularValores(centavos(novo.preco), taxas);
           return <p className="pequeno">Você recebe <b>{reais(v.repasse)}</b> (taxa de {taxas.taxa_profissional_percent}%). O tutor paga {reais(v.total)}.</p>;
         })()}
-        <p className="muted pequeno">Preço mínimo: {reais(taxas.preco_minimo_centavos)}. Passeio padrão: {reais(taxas.passeio_preco_padrao_centavos)} por {taxas.passeio_duracao_padrao_min} min. Salvar um tipo que já existe atualiza o preço.</p>
+        <p className="muted pequeno">Preço mínimo: {reais(taxas.preco_minimo_centavos)}. Passeio padrão: {reais(taxas.passeio_preco_padrao_centavos)} por {taxas.passeio_duracao_padrao_min} min. Para editar, escolha o mesmo serviço e salve com o novo preço.</p>
       </div>
+      </Secao>
 
-      <MinhasAvaliacoes titulo="O que os clientes dizem de você" />
+      <Secao icone="🕒" titulo="Horários e folgas" sub="Dias e horas em que você atende">
+        <p className="pequeno">Seus horários ficam na Agenda.</p>
+        <Link className="btn sec" to="/agenda">Abrir agenda</Link>
+      </Secao>
 
-      <button className="btn perigo" onClick={sair}>Sair</button>
+      <Secao icone="🔔" titulo="Notificações e latido">
+        <NotificacoesConfig app="pro" comLatido />
+      </Secao>
+
+      <Secao icone="🎨" titulo="Aparência" sub="Tema claro, escuro ou automático">
+        <TemaSeletor />
+      </Secao>
+
+      <Secao icone="⭐" titulo="Minhas avaliações">
+        <MinhasAvaliacoes titulo="O que os clientes dizem de você" />
+      </Secao>
+
+      <Secao icone="📜" titulo="Regras e termos de uso">
+        <RegrasPro />
+      </Secao>
+
+      <Secao icone="🔐" titulo="Conta e segurança" sub="E-mail, senha e sair">
+        <ContaSeguranca />
+      </Secao>
+
+      {c && (
+        <Secao icone="⏸️" titulo="Pausar perfil" sub={c.ativa ? "Você aparece nas buscas" : "Você não aparece nas buscas"}>
+          <div className="online-toggle">
+            <div><b>Receber novos pedidos</b><p className="muted pequeno">Pausado, você some da busca e do mapa, mas mantém histórico, avaliações e atendimentos já marcados.</p></div>
+            <label className="switch"><input type="checkbox" checked={c.ativa} onChange={(e) => pausarPerfil(e.target.checked)} /><span /></label>
+          </div>
+        </Secao>
+      )}
+
+      <Secao icone="🗑️" titulo="Excluir conta" sub="Apaga seus dados de forma definitiva" perigo>
+        <ExcluirConta />
+      </Secao>
     </>
   );
 }

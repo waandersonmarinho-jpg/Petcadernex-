@@ -314,3 +314,12 @@ textarea.input { min-height: 80px; resize: vertical; }
 .config-corpo > .card { box-shadow: none; border: 0; padding: 0; background: transparent; }
 .config.perigo { border-color: var(--vermelho); }
 .config.perigo > summary { color: var(--vermelho); }
+
+/* Verificação por selfie */
+.verif-foto { display: flex; align-items: center; justify-content: center; aspect-ratio: 3/4; border: 2px dashed var(--azul-borda);
+  border-radius: 14px; background: var(--azul-bg); cursor: pointer; overflow: hidden; text-align: center; font-size: .85rem; color: var(--titulo); margin: 0; }
+.verif-foto span { font-size: .9rem; line-height: 1.6; }
+.verif-foto img { width: 100%; height: 100%; object-fit: cover; }
+/* Regras */
+.regras h3 { margin-top: 16px; }
+.regras li { margin-bottom: 6px; line-height: 1.45; }

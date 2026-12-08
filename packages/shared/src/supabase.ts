@@ -32,7 +32,7 @@ export function urlPublica(caminho?: string | null) {
 }
 
 /** Envia uma imagem (reduzida) para o bucket indicado e devolve o caminho */
-export async function enviarImagem(bucket: "publico" | "visitas", pasta: string, arquivo: File) {
+export async function enviarImagem(bucket: "publico" | "visitas" | "documentos", pasta: string, arquivo: File) {
   const blob = await reduzirImagem(arquivo, 1600);
   const caminho = `${pasta}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
   const { error } = await supabase.storage.from(bucket).upload(caminho, blob, {

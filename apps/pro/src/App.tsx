@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import { AuthPage, Layout, Protegido } from "@petcadernex/shared";
+import { AuthPage, Layout, Protegido, AceiteRegrasPro } from "@petcadernex/shared";
 import Inicio from "./pages/Inicio";
 import Agenda from "./pages/Agenda";
 import Atendimento from "./pages/Atendimento";
@@ -11,7 +11,7 @@ const menu = [
   { para: "/", icone: "🏠", texto: "Início" },
   { para: "/agenda", icone: "📅", texto: "Agenda" },
   { para: "/financeiro", icone: "💰", texto: "Ganhos" },
-  { para: "/perfil", icone: "👤", texto: "Perfil" },
+  { para: "/perfil", icone: "⚙️", texto: "Ajustes" },
 ];
 
 export default function App() {
@@ -19,6 +19,7 @@ export default function App() {
     <Protegido tipo="cuidadora" login={
       <AuthPage tipo="cuidadora" titulo="PetCadernex Pro" subtitulo="Área profissional para pet sitters e dog walkers" />
     }>
+      <AceiteRegrasPro>
       <Layout marca="PetCadernex Pro" menu={menu}>
         <AlertaPedidos />
         <Routes>
@@ -30,6 +31,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </Layout>
+      </AceiteRegrasPro>
     </Protegido>
   );
 }

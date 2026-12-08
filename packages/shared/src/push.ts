@@ -56,3 +56,12 @@ export async function ativarPush(app: "tutor" | "pro") {
 export async function sincronizarPush(app: "tutor" | "pro") {
   try { if ((await estadoPush()) === "ativo") await ativarPush(app); } catch { /* silencioso */ }
 }
+
+/** Desliga as notificações neste aparelho */
+export async function desativarPush() {
+  const reg = await navigator.serviceWorker?.getRegistration();
+  const sub = await reg?.pushManager.getSubscription();
+  if (!sub) return;
+  await supabase.from("push_inscricoes").delete().eq("endpoint", sub.endpoint);
+  await sub.unsubscribe();
+}

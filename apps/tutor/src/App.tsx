@@ -14,7 +14,7 @@ const menu = [
   { para: "/buscar", icone: "🔎", texto: "Buscar" },
   { para: "/online", icone: "📍", texto: "Online" },
   { para: "/agendamentos", icone: "📅", texto: "Agenda" },
-  { para: "/perfil", icone: "👤", texto: "Perfil" },
+  { para: "/perfil", icone: "⚙️", texto: "Ajustes" },
 ];
 
 export default function App() {
