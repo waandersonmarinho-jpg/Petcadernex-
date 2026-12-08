@@ -48,8 +48,21 @@ export function iconeFoto(url: string | null, online: boolean) {
 function iconeSeta() {
   return L.divIcon({
     className: "", iconSize: [40, 40], iconAnchor: [20, 20],
+    // cachorrinho visto de cima: a cabeça aponta para a direção em que a pessoa anda
     html: `<div class="mk-nav"><div class="mk-nav-pulso"></div><svg class="mk-nav-seta" viewBox="0 0 40 40" width="40" height="40">
-      <path d="M20 4 L32 34 L20 27 L8 34 Z" fill="#1E6FE8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div>`,
+      <g fill="#1E6FE8" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M20 32 Q24 35.5 21.5 39" fill="none" stroke="#fff" stroke-width="5"/>
+        <path d="M20 32 Q24 35.5 21.5 39" fill="none" stroke="#1E6FE8" stroke-width="2.6"/>
+        <rect x="8.5" y="15.5" width="4.4" height="7.5" rx="2.2" transform="rotate(-25 10.7 19.2)"/>
+        <rect x="27.1" y="15.5" width="4.4" height="7.5" rx="2.2" transform="rotate(25 29.3 19.2)"/>
+        <rect x="9" y="26" width="4.4" height="7.5" rx="2.2" transform="rotate(25 11.2 29.7)"/>
+        <rect x="26.6" y="26" width="4.4" height="7.5" rx="2.2" transform="rotate(-25 28.8 29.7)"/>
+        <ellipse cx="20" cy="24" rx="7.5" ry="10"/>
+        <ellipse cx="12.8" cy="10" rx="2.8" ry="5" transform="rotate(40 12.8 10)"/>
+        <ellipse cx="27.2" cy="10" rx="2.8" ry="5" transform="rotate(-40 27.2 10)"/>
+        <ellipse cx="20" cy="10" rx="5.8" ry="6.5"/>
+      </g>
+      <ellipse cx="20" cy="4.4" rx="1.8" ry="1.3" fill="#10233F"/></svg></div>`,
   });
 }
 
