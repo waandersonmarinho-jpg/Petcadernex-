@@ -33,7 +33,10 @@
 .entrada-secao { padding: 32px 18px; max-width: 900px; margin: 0 auto; }
 .entrada-secao h2, .entrada-dupla h2 { font-size: 1.5rem; color: #154489; margin-bottom: 16px; }
 .entrada-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.entrada-vantagem { background: #EEF4FC; border-radius: 16px; padding: 14px; }
+.entrada-vantagem { background: #EEF4FC; border-radius: 16px; padding: 14px; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s; }
+.entrada-vantagem:active { transform: scale(.97); }
+.entrada-vantagem:hover { box-shadow: 0 6px 18px rgba(21,68,137,.14); }
+.entrada-saiba { margin-top: auto; padding-top: 8px; font-size: .82rem; font-weight: 700; color: #1E5BB8; }
 .entrada-vantagem .ic { width: 64px; height: 64px; object-fit: contain; display: block; margin-bottom: 6px; }
 .entrada-vantagem h3 { font-size: 1rem; margin: 6px 0 4px; color: #154489; }
 .entrada-vantagem p { font-size: .88rem; color: #5B6B82; margin: 0; }
@@ -84,3 +87,29 @@
   .entrada-dupla img { height: 560px; }
   .entrada-dupla > div { padding: 32px; }
 }
+
+/* Página de história de cada vantagem */
+.historia { background: #fff; color: #10233F; min-height: 100dvh; }
+.historia-topo { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; padding-top: calc(10px + env(safe-area-inset-top)); background: #154489; }
+.historia-voltar { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 2rem; line-height: 1; cursor: pointer; }
+.historia-capa { text-align: center; padding: 26px 20px 30px; background: linear-gradient(180deg, #154489 0%, #2C6BC9 60%, #EEF4FC 100%); color: #fff; }
+.historia-capa img { width: 160px; height: 160px; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(0,0,0,.18)); animation: historia-entra .5s ease-out; }
+.historia-capa h1 { color: #fff; font-size: 1.8rem; margin: 10px 0 6px; }
+.historia-capa p { margin: 0 auto; max-width: 480px; font-size: 1.05rem; color: #10233F; font-weight: 600; }
+@keyframes historia-entra { from { transform: translateY(14px) scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+.historia-texto, .historia-como, .historia-acoes, .historia-outras { max-width: 680px; margin: 0 auto; padding: 22px 20px 0; }
+.historia-texto h2, .historia-como h2 { font-size: 1.25rem; color: #154489; margin: 0 0 10px; }
+.historia-texto p { font-size: 1.02rem; line-height: 1.6; color: #2B3A52; margin: 0 0 12px; }
+.historia-texto p:first-of-type::first-letter { font-size: 2.4rem; float: left; line-height: 1; margin: 2px 6px 0 0; color: #1E5BB8; font-weight: 800; }
+.historia-como ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.historia-como li { background: #EEF4FC; border-radius: 12px; padding: 12px 14px 12px 40px; position: relative; color: #2B3A52; line-height: 1.45; }
+.historia-como li::before { content: "✓"; position: absolute; left: 14px; top: 11px; color: #16A34A; font-weight: 900; }
+.historia-acoes { display: flex; flex-direction: column; gap: 10px; padding-top: 26px; }
+.historia-sec { border: 1.5px solid #1E5BB8; background: #fff; color: #1E5BB8; border-radius: 14px; padding: 14px; font-weight: 800; font-size: 1rem; cursor: pointer; }
+.historia-outras { padding-bottom: 26px; }
+.historia-outras h3 { color: #154489; margin: 26px 0 10px; }
+.historia-outras-lista { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.historia-outras-lista button { border: 0; background: #EEF4FC; border-radius: 12px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font-size: .78rem; font-weight: 700; color: #154489; cursor: pointer; text-align: center; }
+.historia-outras-lista img { width: 44px; height: 44px; object-fit: contain; }
