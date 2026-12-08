@@ -1,8 +1,11 @@
 /// <reference types="vite/client" />
 import { createClient } from "@supabase/supabase-js";
 
-const url = import.meta.env.VITE_SUPABASE_URL as string;
-const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+// Projeto Supabase do PetCadernex. A chave abaixo é a "publishable" (pública, feita
+// para ficar no app); a segurança dos dados fica nas regras RLS do banco.
+// Variáveis VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY, se existirem, têm prioridade.
+const url = (import.meta.env.VITE_SUPABASE_URL as string) || "https://emagurqtdnjomofmcxtg.supabase.co";
+const anon = (import.meta.env.VITE_SUPABASE_ANON_KEY as string) || "sb_publishable_tQQj9H6QzruFxMpL2RSPPg_S3VHhu1f";
 
 if (!url || !anon) {
   console.error("Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no arquivo .env");
