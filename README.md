@@ -81,6 +81,7 @@ Para mudar, no SQL Editor: `update taxas set taxa_cliente_percent = 10, taxa_app
    npx supabase functions deploy woovi-cobranca
    npx supabase functions deploy woovi-subconta
    npx supabase functions deploy woovi-repasse
+   npx supabase functions deploy enviar-push --no-verify-jwt
    npx supabase functions deploy woovi-webhook --no-verify-jwt
    ```
    Para testar sem dinheiro real, use um AppID do ambiente de testes e defina também
@@ -137,6 +138,12 @@ where profile_id = (select id from auth.users where email = 'email@dacuidadora.c
 Ela também precisa ter **localização salva**, **pelo menos um serviço** e **horários** cadastrados.
 
 ---
+
+## Notificações push
+- Os apps pedem permissão no Início (botão **Ativar notificações**). O profissional recebe pedidos novos; o tutor recebe aceite, Pix confirmado, início e fim do serviço. Os dois recebem mensagens do chat.
+- Gatilhos no banco (`disparar_push`) chamam a função `enviar-push` via `pg_net`.
+- As chaves VAPID e o segredo interno ficam na tabela `config_privada` (inserir direto no banco, **nunca** no GitHub). A chave pública está em `packages/shared/src/push.ts`.
+- iPhone: só funciona com o app instalado na tela inicial (iOS 16.4+). O som é o padrão do celular (o site não pode escolher o som da notificação); a vibração imita o "au-au".
 
 ## Limites importantes
 - **GPS em PWA:** o rastreio só é enviado com o app da cuidadora **aberto e com a tela ligada** (o app pede para manter a tela acesa). No iPhone, ele para se a tela for bloqueada ou se ela trocar de app. Rastreio com a tela bloqueada exige app nativo.

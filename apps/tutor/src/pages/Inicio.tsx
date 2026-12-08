@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { supabase, useAuth, Avatar, StatusBadge, dataHora, TIPOS_SERVICO, Carregando, Carrossel } from "@petcadernex/shared";
+import { supabase, useAuth, Avatar, StatusBadge, dataHora, TIPOS_SERVICO, Carregando, Carrossel, AtivarNotificacoes } from "@petcadernex/shared";
 
 export default function Inicio() {
   const { perfil } = useAuth();
@@ -33,6 +33,8 @@ export default function Inicio() {
           <p className="muted">Toque para acompanhar no mapa com {emAndamento.cuidadora?.nome}.</p>
         </div>
       )}
+
+      <AtivarNotificacoes app="tutor" texto="Saiba na hora quando o profissional aceitar, quando o Pix confirmar e quando o passeio começar." />
 
       <div className="secao">Meus cães</div>
       {pets.length === 0 && (

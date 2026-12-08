@@ -12,3 +12,5 @@ export * from "./components/DadosPessoais";
 export * from "./components/Carrossel";
 export * from "./taxas";
 export * from "./alerta";
+export * from "./push";
+export * from "./components/AtivarNotificacoes";

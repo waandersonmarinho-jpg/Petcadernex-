@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { supabase, useAuth, Avatar, StatusBadge, dataHora, reais, TIPOS_SERVICO, erroMsg, Carrossel, latir, pararAlerta, somAtivo, definirSom } from "@petcadernex/shared";
+import { supabase, useAuth, Avatar, StatusBadge, dataHora, reais, TIPOS_SERVICO, erroMsg, Carrossel, latir, pararAlerta, somAtivo, definirSom, AtivarNotificacoes } from "@petcadernex/shared";
 import { useOnline } from "../gpsEnvio";
 
 export default function Inicio() {
@@ -59,6 +59,8 @@ export default function Inicio() {
         </div>
         <label className="switch"><input type="checkbox" checked={online} onChange={(e) => setOnline(e.target.checked)} /><span /></label>
       </div>
+
+      <AtivarNotificacoes app="pro" texto="Receba os pedidos novos no celular mesmo com o app fechado." />
 
       <div className="card online-toggle">
         <div>

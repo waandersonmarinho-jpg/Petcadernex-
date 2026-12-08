@@ -246,3 +246,6 @@ textarea.input { min-height: 80px; resize: vertical; }
 @keyframes alerta-entra { from { transform: translateY(-20px); opacity: 0; } }
 @keyframes pulsar-borda { 50% { box-shadow: 0 0 0 4px rgba(58,141,222,.6), 0 8px 24px rgba(16,35,63,.35); } }
 @keyframes balanca { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+
+.notif { border-color: var(--azul); border-width: 2px; }
+.notif b { color: var(--azul-escuro); }
