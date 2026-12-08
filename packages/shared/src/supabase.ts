@@ -21,6 +21,8 @@ export function erroMsg(e: unknown): string {
   if (m.includes("Invalid login credentials")) return "E-mail ou senha incorretos.";
   if (m.includes("User already registered")) return "Este e-mail já tem cadastro.";
   if (m.includes("Password should be")) return "A senha precisa ter pelo menos 6 caracteres.";
+  if (/banned/i.test(m)) return "Esta conta está suspensa. Fale com o suporte: contato@petcadernex.com.br";
+  if (/rate limit|too many requests/i.test(m)) return "Muitas tentativas. Aguarde alguns minutos e tente de novo.";
   return m;
 }
 

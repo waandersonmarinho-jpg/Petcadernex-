@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase, useAuth, DadosPessoais, reais, TIPOS_SERVICO, CATEGORIAS, erroMsg, useTaxas, calcularValores, MinhasAvaliacoes,
-  Secao, NotificacoesConfig, ContaSeguranca, ExcluirConta, VerificacaoIdentidade, TemaSeletor, RegrasPro, BaixarApp, useEhModerador } from "@petcadernex/shared";
+  Secao, NotificacoesConfig, ContaSeguranca, ExcluirConta, VerificacaoIdentidade, TemaSeletor, RegrasPro, BaixarApp, useEhModerador, SuporteUsuario } from "@petcadernex/shared";
 
 export default function Perfil() {
   const { perfil, session } = useAuth();
@@ -199,6 +199,10 @@ export default function Perfil() {
 
       <Secao icone="⭐" titulo="Minhas avaliações">
         <MinhasAvaliacoes titulo="O que os clientes dizem de você" />
+      </Secao>
+
+      <Secao icone="🆘" titulo="Ajuda e suporte" sub="Fale com a equipe ou avise de um erro">
+        <SuporteUsuario app="pro" />
       </Secao>
 
       <Secao icone="📜" titulo="Regras e termos de uso">

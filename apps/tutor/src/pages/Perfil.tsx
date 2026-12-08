@@ -1,5 +1,5 @@
 // Configurações do tutor
-import { useAuth, DadosPessoais, MinhasAvaliacoes, Secao, NotificacoesConfig, ContaSeguranca, ExcluirConta, TemaSeletor, BaixarApp, useEhModerador } from "@petcadernex/shared";
+import { useAuth, DadosPessoais, MinhasAvaliacoes, Secao, NotificacoesConfig, ContaSeguranca, ExcluirConta, TemaSeletor, BaixarApp, useEhModerador, SuporteUsuario } from "@petcadernex/shared";
 import { Link } from "react-router-dom";
 
 export default function Perfil() {
@@ -18,6 +18,7 @@ export default function Perfil() {
       <BaixarApp app="tutor" compacto />
       <Secao icone="🎨" titulo="Aparência" sub="Tema claro, escuro ou automático"><TemaSeletor /></Secao>
       <Secao icone="⭐" titulo="Minha reputação"><MinhasAvaliacoes titulo="Sua reputação como cliente" /></Secao>
+      <Secao icone="🆘" titulo="Ajuda e suporte" sub="Fale com a equipe ou avise de um erro"><SuporteUsuario app="tutor" /></Secao>
       <Secao icone="🔐" titulo="Conta e segurança" sub="E-mail, senha e sair"><ContaSeguranca /></Secao>
       <Secao icone="🗑️" titulo="Excluir conta" sub="Apaga seus dados de forma definitiva" perigo><ExcluirConta /></Secao>
     </>

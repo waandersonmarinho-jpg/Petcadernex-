@@ -384,3 +384,6 @@ textarea.input { min-height: 80px; resize: vertical; }
 .mod-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .mod-acoes .btn { width: auto; margin: 0; }
 .badge.vermelho { background: #FEE2E2; color: #B91C1C; }
+.mod-pilha { white-space: pre-wrap; word-break: break-all; font-size: .7rem; background: var(--azul-bg); padding: 8px; border-radius: 8px; max-height: 240px; overflow: auto; }
+.mod-lista { margin: 6px 0 0; padding-left: 18px; }
+.mod-lista li { margin-bottom: 3px; }

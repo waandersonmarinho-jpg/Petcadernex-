@@ -12,9 +12,10 @@ export function useEhModerador() {
   return sim;
 }
 
-type Aba = "painel" | "mapa" | "verif" | "usuarios" | "atend" | "aval" | "taxas" | "hist";
+type Aba = "painel" | "mapa" | "verif" | "usuarios" | "atend" | "aval" | "suporte" | "erros" | "seguranca" | "backup" | "taxas" | "hist";
 const ABAS: [Aba, string][] = [["painel", "📊 Números"], ["mapa", "🗺️ Mapa"], ["verif", "🤳 Verificações"], ["usuarios", "👥 Usuários"],
-  ["atend", "📅 Atendimentos"], ["aval", "⭐ Avaliações"], ["taxas", "💲 Taxas"], ["hist", "📜 Histórico"]];
+  ["atend", "📅 Atendimentos"], ["aval", "⭐ Avaliações"], ["suporte", "🆘 Suporte"], ["erros", "🐞 Erros"],
+  ["seguranca", "🔒 Segurança"], ["backup", "💾 Backup"], ["taxas", "💲 Taxas"], ["hist", "📜 Histórico"]];
 
 export function Moderacao() {
   const eh = useEhModerador();
@@ -30,6 +31,10 @@ export function Moderacao() {
       {aba === "usuarios" && <Usuarios />}
       {aba === "atend" && <Atendimentos />}
       {aba === "aval" && <Avaliacoes />}
+      {aba === "suporte" && <SuporteMod />}
+      {aba === "erros" && <Erros />}
+      {aba === "seguranca" && <Seguranca />}
+      {aba === "backup" && <Backup />}
       {aba === "taxas" && <Taxas />}
       {aba === "hist" && <Historico />}
     </>
@@ -359,4 +364,142 @@ function Historico() {
     <div key={i} className="card pequeno"><b>{h.acao.replace(/_/g, " ")}</b> · {h.alvo ?? ""}<br />
       <span className="muted">{dataHora(h.criado_em)} por {h.moderador}{h.detalhe ? ` · ${h.detalhe}` : ""}</span></div>
   ))}</>;
+}
+
+function SuporteMod() {
+  const [status, setStatus] = useState<string | null>("aberto");
+  const [lista, setLista] = useState<any[] | null>(null);
+  const [resp, setResp] = useState<Record<string, string>>({});
+  const [msg, setMsg] = useState<string | null>(null);
+  async function carregar() {
+    const { data, error } = await supabase.rpc("mod_chamados", { p_status: status });
+    if (error) setMsg(erroMsg(error)); else setLista(data ?? []);
+  }
+  useEffect(() => { setLista(null); carregar(); }, [status]); // eslint-disable-line
+  async function responder(id: string, fechar: boolean) {
+    const { error } = await supabase.rpc("mod_responder_chamado", { p_id: id, p_resposta: resp[id] ?? "", p_fechar: fechar });
+    setMsg(error ? erroMsg(error) : "Resposta enviada ✔ O usuário vê em Ajustes → Ajuda e suporte."); carregar();
+  }
+  return (
+    <>
+      <div className="seg">{[["aberto", "Abertos"], ["respondido", "Respondidos"], ["fechado", "Resolvidos"], [null, "Todos"]].map(([k, t]) =>
+        <button key={String(k)} className={status === k ? "ativa" : ""} onClick={() => setStatus(k)}>{t}</button>)}</div>
+      {msg && <p className="aviso">{msg}</p>}
+      {!lista ? <div className="spinner" /> : lista.length === 0 ? <div className="card vazio"><p>Nenhum chamado.</p></div> : lista.map((c) => (
+        <div key={c.id} className="card">
+          <b>{c.assunto}</b> <span className="badge azul">{c.categoria}</span> <span className="badge">{c.app === "pro" ? "app Pro" : "app cliente"}</span>
+          <p className="pequeno muted">{c.nome} · {c.email} · {dataHora(c.criado_em)}</p>
+          <p>{c.mensagem}</p>
+          {c.dispositivo && <p className="pequeno muted">📱 {c.dispositivo}</p>}
+          {c.resposta && <p className="aviso">Resposta: {c.resposta}</p>}
+          {c.status !== "fechado" && <>
+            <textarea className="input" rows={2} placeholder="Escreva a resposta" value={resp[c.id] ?? ""} onChange={(e) => setResp({ ...resp, [c.id]: e.target.value })} />
+            <div className="mod-acoes">
+              <button className="btn pequeno" disabled={!resp[c.id]} onClick={() => responder(c.id, false)}>Responder</button>
+              <button className="btn sec pequeno" onClick={() => responder(c.id, true)}>Responder e encerrar</button>
+            </div>
+          </>}
+        </div>
+      ))}
+    </>
+  );
+}
+
+function Erros() {
+  const [lista, setLista] = useState<any[] | null>(null);
+  const [aberto, setAberto] = useState<number | null>(null);
+  useEffect(() => { supabase.rpc("mod_erros").then(({ data }) => setLista(data ?? [])); }, []);
+  if (!lista) return <div className="spinner" />;
+  if (!lista.length) return <div className="card vazio"><div className="ic">✅</div><p>Nenhum erro nos últimos 30 dias.</p></div>;
+  return (
+    <>
+      <p className="muted pequeno">Erros capturados sozinhos nos celulares dos usuários (últimos 30 dias), agrupados pela mensagem.</p>
+      {lista.map((e, i) => (
+        <div key={i} className="card pequeno clicavel" onClick={() => setAberto(aberto === i ? null : i)}>
+          <b>🐞 {e.mensagem}</b>
+          <p className="muted">{e.app === "pro" ? "app Pro" : "app cliente"} · {e.vezes}x · {e.usuarios} usuário(s) · último {dataHora(e.ultimo)}</p>
+          {aberto === i && <>
+            <p className="muted">Tela: {e.exemplo_url}<br />📱 {e.navegador}</p>
+            <pre className="mod-pilha">{e.exemplo_pilha}</pre>
+          </>}
+        </div>
+      ))}
+    </>
+  );
+}
+
+const TIPOS_SEG: Record<string, string> = { limite_excedido: "Muitas ações seguidas (possível robô/spam)", codigo_retirada_errado: "Código de retirada errado" };
+function Seguranca() {
+  const [lista, setLista] = useState<any[] | null>(null);
+  useEffect(() => { supabase.rpc("mod_seguranca").then(({ data }) => setLista(data ?? [])); }, []);
+  return (
+    <>
+      <div className="card pequeno">
+        <b>🔒 Proteções ativas</b>
+        <ul className="mod-lista">
+          <li>Cada usuário só vê e altera os próprios dados (regras de acesso em todas as tabelas).</li>
+          <li>Visitante sem login não acessa nenhum dado.</li>
+          <li>Endereço e telefone só são liberados depois do Pix confirmado.</li>
+          <li>Documentos e fotos dos passeios em pastas privadas.</li>
+          <li>Pagamento confirmado direto na Woovi (não dá para falsificar).</li>
+          <li>Limite de ações por minuto contra robôs e spam.</li>
+          <li>Código de retirada bloqueia após 5 tentativas erradas.</li>
+          <li>Chaves secretas só no servidor, nunca no app ou no GitHub.</li>
+          <li>Site com HTTPS obrigatório e proteção contra páginas falsas e scripts de fora.</li>
+          <li>Backup automático diário.</li>
+        </ul>
+      </div>
+      <div className="secao">Alertas</div>
+      {!lista ? <div className="spinner" /> : lista.length === 0 ? <div className="card vazio"><div className="ic">🛡️</div><p>Nenhum alerta.</p></div> : lista.map((s, i) => (
+        <div key={i} className="card pequeno"><b>⚠️ {TIPOS_SEG[s.tipo] ?? s.tipo}</b><br />
+          <span className="muted">{dataHora(s.criado_em)} · {s.nome ?? "—"} · {s.detalhe}</span></div>
+      ))}
+    </>
+  );
+}
+
+function Backup() {
+  const [lista, setLista] = useState<any[] | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  async function carregar() { const { data } = await supabase.rpc("mod_backups"); setLista(data ?? []); }
+  useEffect(() => { carregar(); }, []);
+  async function chamar(corpo: any) {
+    const { data, error } = await supabase.functions.invoke("backup", { body: corpo });
+    let m = data?.error ?? error?.message;
+    try { m = (await (error as any)?.context?.json())?.error ?? m; } catch { /* ignore */ }
+    if (m) throw new Error(m);
+    return data;
+  }
+  async function criar() {
+    setOcupado(true); setMsg(null);
+    try { const d = await chamar({ acao: "criar" }); setMsg(`Backup feito ✔ ${d.clientes} clientes e ${d.profissionais} profissionais.`); carregar(); }
+    catch (e) { setMsg((e as Error).message); } finally { setOcupado(false); }
+  }
+  async function baixar(pasta: string, arquivo: string) {
+    try { const d = await chamar({ acao: "baixar", caminho: `${pasta}/${arquivo}` }); window.open(d.url, "_blank"); }
+    catch (e) { setMsg((e as Error).message); }
+  }
+  return (
+    <>
+      <div className="card pequeno">
+        <b>💾 Backup automático todo dia às 3h</b>
+        <p className="muted">Guarda clientes, profissionais, pets, atendimentos, pagamentos e avaliações em pasta privada. Cada backup fica 30 dias. Os arquivos .csv abrem no Excel.</p>
+        <button className="btn" disabled={ocupado} onClick={criar}>{ocupado ? "Fazendo backup..." : "Fazer backup agora"}</button>
+      </div>
+      {msg && <p className="aviso">{msg}</p>}
+      {!lista ? <div className="spinner" /> : lista.map((b) => (
+        <div key={b.id} className="card pequeno">
+          <b>{dataHora(b.criado_em)}</b> <span className="badge">{b.origem === "automatico" ? "automático" : "manual"}</span>
+          <p className="muted">{b.clientes} clientes · {b.profissionais} profissionais · {b.pets} pets · {b.agendamentos} atendimentos · {b.tamanho_kb} KB</p>
+          <div className="mod-acoes">
+            <button className="btn sec pequeno" onClick={() => baixar(b.pasta, "clientes.csv")}>👤 Clientes (Excel)</button>
+            <button className="btn sec pequeno" onClick={() => baixar(b.pasta, "profissionais.csv")}>🐾 Dog walkers (Excel)</button>
+            <button className="btn sec pequeno" onClick={() => baixar(b.pasta, "completo.json")}>📦 Completo</button>
+          </div>
+        </div>
+      ))}
+      <p className="muted pequeno">⚠️ Os arquivos têm dados pessoais (LGPD). Guarde em local seguro e não compartilhe.</p>
+    </>
+  );
 }
