@@ -45,9 +45,10 @@ img { max-width: 100%; }
   display: flex; justify-content: space-around; }
 .bottomnav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; font-size: .72rem; color: var(--muted); text-decoration: none; }
-.bottomnav a .ic { font-size: 1.35rem; filter: grayscale(1); opacity: .7; }
+.bottomnav a .ic { font-size: 1.35rem; filter: grayscale(.85); opacity: .65; transition: filter .2s, opacity .2s, transform .2s; }
+.bottomnav a .ic .icone-img { display: block; width: 28px; height: 28px; object-fit: contain; }
 .bottomnav a.active { color: var(--azul); font-weight: 700; }
-.bottomnav a.active .ic { filter: none; opacity: 1; }
+.bottomnav a.active .ic { filter: none; opacity: 1; transform: translateY(-2px) scale(1.08); }
 
 .cabecalho { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; }
 .cabecalho h1 { flex: 1; margin: 0; }
@@ -386,3 +387,6 @@ textarea.input { min-height: 80px; resize: vertical; }
 .mod-pilha { white-space: pre-wrap; word-break: break-all; font-size: .7rem; background: var(--azul-bg); padding: 8px; border-radius: 8px; max-height: 240px; overflow: auto; }
 .mod-lista { margin: 6px 0 0; padding-left: 18px; }
 .mod-lista li { margin-bottom: 3px; }
+
+.config-ic { font-size: 1.3rem; display: inline-flex; width: 38px; justify-content: center; flex-shrink: 0; }
+.config-ic .icone-img { width: 34px; height: 34px; object-fit: contain; }

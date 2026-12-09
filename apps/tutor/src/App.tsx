@@ -13,11 +13,11 @@ const Agendamento = lazy(() => import("./pages/Agendamento"));
 const Perfil = lazy(() => import("./pages/Perfil"));
 
 const menu = [
-  { para: "/", icone: "🏠", texto: "Início" },
-  { para: "/buscar", icone: "🔎", texto: "Buscar" },
-  { para: "/online", icone: "📍", texto: "Online" },
-  { para: "/agendamentos", icone: "📅", texto: "Agenda" },
-  { para: "/perfil", icone: "⚙️", texto: "Ajustes" },
+  { para: "/", icone: "/ic/inicio.png", texto: "Início" },
+  { para: "/buscar", icone: "/ic/buscar.png", texto: "Buscar" },
+  { para: "/online", icone: "/ic/online.png", texto: "Online" },
+  { para: "/agendamentos", icone: "/ic/agenda.png", texto: "Agenda" },
+  { para: "/perfil", icone: "/ic/ajustes.png", texto: "Ajustes" },
 ];
 
 export default function App() {

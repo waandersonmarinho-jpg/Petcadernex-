@@ -4,6 +4,13 @@ import { STATUS } from "../format";
 
 export type ItemMenu = { para: string; icone: string; texto: string };
 
+/** Mostra um ícone: caminho de imagem ("/ic/....png") ou emoji */
+export function Icone({ icone, tam = 28 }: { icone: string; tam?: number }) {
+  return icone.startsWith("/")
+    ? <img className="icone-img" src={icone} alt="" width={tam} height={tam} />
+    : <>{icone}</>;
+}
+
 export function Layout({ marca, menu, children }: { marca: string; menu: ItemMenu[]; children: ReactNode }) {
   return (
     <div className="app">
@@ -15,7 +22,7 @@ export function Layout({ marca, menu, children }: { marca: string; menu: ItemMen
       <nav className="bottomnav">
         {menu.map((m) => (
           <NavLink key={m.para} to={m.para} end={m.para === "/"}>
-            <span className="ic">{m.icone}</span>
+            <span className="ic"><Icone icone={m.icone} tam={28} /></span>
             <span>{m.texto}</span>
           </NavLink>
         ))}

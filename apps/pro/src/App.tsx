@@ -11,10 +11,10 @@ const Perfil = lazy(() => import("./pages/Perfil"));
 import { AlertaPedidos } from "./alertaPedidos";
 
 const menu = [
-  { para: "/", icone: "🏠", texto: "Início" },
-  { para: "/agenda", icone: "📅", texto: "Agenda" },
+  { para: "/", icone: "/ic/inicio.png", texto: "Início" },
+  { para: "/agenda", icone: "/ic/agenda.png", texto: "Agenda" },
   { para: "/financeiro", icone: "💰", texto: "Ganhos" },
-  { para: "/perfil", icone: "⚙️", texto: "Ajustes" },
+  { para: "/perfil", icone: "/ic/ajustes.png", texto: "Ajustes" },
 ];
 
 export default function App() {

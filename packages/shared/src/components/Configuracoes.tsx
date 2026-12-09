@@ -1,3 +1,4 @@
+import { Icone } from "./Layout";
 // Peças da tela de Configurações (usadas nos dois apps)
 import { useEffect, useState, type ReactNode } from "react";
 import { supabase, erroMsg } from "../supabase";
@@ -11,7 +12,7 @@ export function Secao({ icone, titulo, sub, aberta, perigo, children }: {
 }) {
   return (
     <details className={`config ${perigo ? "perigo" : ""}`} open={aberta}>
-      <summary><span style={{ fontSize: "1.3rem" }}>{icone}</span><span>{titulo}{sub && <span className="sub">{sub}</span>}</span></summary>
+      <summary><span className="config-ic"><Icone icone={icone} tam={34} /></span><span>{titulo}{sub && <span className="sub">{sub}</span>}</span></summary>
       <div className="config-corpo">{children}</div>
     </details>
   );

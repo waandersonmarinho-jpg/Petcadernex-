@@ -96,7 +96,7 @@ export default function Perfil() {
       {msg && <p className="aviso">{msg}</p>}
       {moderador && <Link className="btn" to="/moderacao" style={{ marginBottom: 12 }}>🛡️ Painel de moderação</Link>}
 
-      <Secao icone="👤" titulo="Dados pessoais" sub="Nome, telefone, foto e endereço de base">
+      <Secao icone="/ic/dados.png" titulo="Dados pessoais" sub="Nome, telefone, foto e endereço de base">
         <DadosPessoais textoLocal="Sua base de atendimento (centro do raio onde você atende)" />
       </Secao>
 
@@ -107,7 +107,7 @@ export default function Perfil() {
       )}
 
       {c && (
-        <Secao icone="🐾" titulo="Perfil profissional e Pix" sub="Como atua, raio, chave Pix e CNPJ">
+        <Secao icone="/ic/pata.png" titulo="Perfil profissional e Pix" sub="Como atua, raio, chave Pix e CNPJ">
         <div className="card form">
           <label>Como você atua</label>
           <div style={{ marginBottom: 10 }}>
@@ -187,21 +187,21 @@ export default function Perfil() {
         <Link className="btn sec" to="/agenda">Abrir agenda</Link>
       </Secao>
 
-      <Secao icone="🔔" titulo="Notificações e latido">
+      <Secao icone="/ic/notificacoes.png" titulo="Notificações e latido">
         <NotificacoesConfig app="pro" comLatido />
       </Secao>
 
       <BaixarApp app="pro" compacto />
 
-      <Secao icone="🎨" titulo="Aparência" sub="Tema claro, escuro ou automático">
+      <Secao icone="/ic/aparencia.png" titulo="Aparência" sub="Tema claro, escuro ou automático">
         <TemaSeletor />
       </Secao>
 
-      <Secao icone="⭐" titulo="Minhas avaliações">
+      <Secao icone="/ic/reputacao.png" titulo="Minhas avaliações">
         <MinhasAvaliacoes titulo="O que os clientes dizem de você" />
       </Secao>
 
-      <Secao icone="🆘" titulo="Ajuda e suporte" sub="Fale com a equipe ou avise de um erro">
+      <Secao icone="/ic/ajuda.png" titulo="Ajuda e suporte" sub="Fale com a equipe ou avise de um erro">
         <SuporteUsuario app="pro" />
       </Secao>
 
@@ -209,7 +209,7 @@ export default function Perfil() {
         <RegrasPro />
       </Secao>
 
-      <Secao icone="🔐" titulo="Conta e segurança" sub="E-mail, senha e sair">
+      <Secao icone="/ic/seguranca.png" titulo="Conta e segurança" sub="E-mail, senha e sair">
         <ContaSeguranca />
       </Secao>
 
@@ -222,7 +222,7 @@ export default function Perfil() {
         </Secao>
       )}
 
-      <Secao icone="🗑️" titulo="Excluir conta" sub="Apaga seus dados de forma definitiva" perigo>
+      <Secao icone="/ic/excluir.png" titulo="Excluir conta" sub="Apaga seus dados de forma definitiva" perigo>
         <ExcluirConta />
       </Secao>
     </>
