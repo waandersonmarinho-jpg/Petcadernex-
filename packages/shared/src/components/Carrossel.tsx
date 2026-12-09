@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 
 export const FOTOS_CAES: { src: string; quadrada: string; alt: string; posicao?: string }[] = [
-  { src: "/fotos/dogwalker-moca.jpg", quadrada: "/fotos/dogwalker-moca-quadrada.jpg", alt: "Dog walker passeando com quatro cães no parque", posicao: "50% 45%" },
-  { src: "/fotos/dogwalker-rapaz.jpg", quadrada: "/fotos/dogwalker-rapaz-quadrada.jpg", alt: "Dog walker passeando com quatro cães no parque", posicao: "50% 40%" },
+  { src: "/fotos/dogwalker-moca.jpg", quadrada: "/fotos/dogwalker-moca-quadrada.jpg", alt: "Dog walker passeando com quatro cães no parque", posicao: "50% 8%" },
+  { src: "/fotos/dogwalker-rapaz.jpg", quadrada: "/fotos/dogwalker-rapaz-quadrada.jpg", alt: "Dog walker passeando com quatro cães no parque", posicao: "50% 0%" },
   { src: "/fotos/cao-schnauzer.jpg", quadrada: "/fotos/cao-schnauzer-quadrada.jpg", alt: "Schnauzer feliz no passeio" },
   { src: "/fotos/cao-boxer.jpg", quadrada: "/fotos/cao-boxer-quadrada.jpg", alt: "Boxer sorrindo no parque" },
   { src: "/fotos/cao-border-collie.jpg", quadrada: "/fotos/cao-border-collie-quadrada.jpg", alt: "Border collie de peitoral no passeio" },
