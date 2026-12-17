@@ -29,7 +29,7 @@ export default defineConfig({
       workbox: {
         importScripts: ["/push-sw.js"],
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/(robots\.txt|sitemap\.xml|og-image\.jpg)$/],
+        navigateFallbackDenylist: [/^\/(robots\.txt|sitemap\.xml|og-image\.jpg|sobre\.html)$/],
         globPatterns: ["**/*.{js,css,html,png,svg,ico,jpg,mp3}"],
         runtimeCaching: [
           {

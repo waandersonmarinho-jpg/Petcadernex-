@@ -232,6 +232,7 @@ export default function Entrada() {
       </section>
 
       <footer className="entrada-rodape">
+        <p><a href="/sobre.html">Sobre o PetCadernex</a> · Perguntas frequentes</p>
         <p>Desenvolvido por <strong>Cadernex Labs</strong></p>
       </footer>
     </div>
